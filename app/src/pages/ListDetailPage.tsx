@@ -115,10 +115,16 @@ function getTileKey(record: ListEntryRecord): string {
   return `${record.cardId}-${record.printingId}-${record.edition}`;
 }
 
-// The title of a group: its first member's name and how many more there are, like "Dark Magician +2".
+// The title of a group: its first member's name and how many more there are, like "Dark Magician +2". No +# suffix if
+// all entries share the same name.
 function getGroupTitle(tileEntries: readonly [ListTileEntry, ...ListTileEntry[]]): string {
   const [first] = tileEntries;
-  return `${getRecordName(first.tile)} +${tileEntries.length - 1}`;
+  const firstName = getRecordName(first.tile);
+  if (tileEntries.every((entry) => getRecordName(entry.tile) === firstName)) {
+    return firstName;
+  } else{
+    return `${firstName} +${tileEntries.length - 1}`;
+  }
 }
 
 // What the header of an open group says covers it: the member that carries it (satisfiedBy, see DemandSatisfaction), by
@@ -187,10 +193,10 @@ function toggledSet(set: ReadonlySet<string>, value: string): Set<string> {
   return toggled;
 }
 
-// The entries of a list as tiles, under a filter bar and, where it applies, a toolbar with the ownership toggle and the
-// button that collapses rarities (which works on the whole list, not only on what the filters show), and a floating
-// button that starts select mode (while in select mode the selection bar is shown instead, with its own button to leave
-// it). A group is one tile that opens, in place, into a container around the tiles of its members. In select mode every
+// The entries of a list as tiles, under a filter bar and, where it applies, a toolbar with the ownership toggle, the
+// button that collapses rarities and the button that opens or folds up every group (both work on the whole list, not
+// only on what the filters show), and a floating button that starts select mode (while in select mode the selection
+// bar is shown instead, with its own button to leave it). A group is one tile that opens, in place, into a container around the tiles of its members. In select mode every
 // group is open and can't be folded up, so what is picked is always picked in containers and member tiles; when select
 // mode ends, all groups are folded up again. The filter text, the toggle, which groups are open and the selection are
 // plain state of this component (not in the address bar); the caller keys this component by list so they start out
@@ -254,6 +260,10 @@ function ListContents({
     return !(unownedOnly && tileEntry.allRequiredCopiesOwned) && matchesSearch(tileEntry);
   });
 
+  // Every group on the list, whether the filters show it or not.
+  const allGroupIds = displayItems.flatMap((item) => (item.group === null ? [] : [item.group.groupId]));
+  const allGroupsExpanded = allGroupIds.every((groupId) => expandedGroupIds.has(groupId));
+
   function clearSelection() {
     setSelectedEntryKeys(new Set());
     setSelectedGroupIds(new Set());
@@ -312,6 +322,11 @@ function ListContents({
     setExpandedGroupIds(new Set(groupIds));
   }
 
+  // Folds up every group if all of them are open. Otherwise opens all of them.
+  function handleToggleAllGroupsExpanded() {
+    setExpandedGroupIds(allGroupsExpanded ? new Set() : new Set(allGroupIds));
+  }
+
   // A group is one tile, or, once opened (and always in select mode), the container with the tiles of all its members in
   // it.
   function renderGroup(group: EntryGroup, groupTileEntries: readonly [ListTileEntry, ...ListTileEntry[]]): ReactNode {
@@ -359,6 +374,21 @@ function ListContents({
     );
   }
 
+  // Only there where the list has a group. In select mode every group is forced open.
+  let toggleAllGroupsButton: ReactNode = null;
+  if (allGroupIds.length > 0 && !selectMode) {
+    toggleAllGroupsButton = (
+      <button
+        type="button"
+        className="action-button"
+        title="Open or fold up every group on the list"
+        onClick={handleToggleAllGroupsExpanded}
+      >
+        {allGroupsExpanded ? "Collapse all groups" : "Expand all groups"}
+      </button>
+    );
+  }
+
   let listToolbar: ReactNode = null;
   if (!isOwnedList) {
     listToolbar = (
@@ -384,6 +414,7 @@ function ListContents({
           changesDisabled={changesDisabled}
           onReview={handleReviewGroups}
         />
+        {toggleAllGroupsButton}
       </div>
     );
   }

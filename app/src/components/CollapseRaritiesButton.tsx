@@ -61,7 +61,7 @@ export function CollapseRaritiesButton({
         title="Group entries that are the same printing, artwork and edition in different rarities"
         onClick={handleClick}
       >
-        Collapse rarities
+        Group similar printings
       </button>
       {dialog}
     </>
