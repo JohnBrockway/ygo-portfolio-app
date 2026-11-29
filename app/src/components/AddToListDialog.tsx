@@ -90,7 +90,7 @@ export function AddToListDialog({
                     // The desired state comes from what the checkbox shows, not the latest state (same as
                     // OneClickListButton), so a stale tap can't flip a change in an unexpected direction.
                     onChange={() =>
-                      void changeEntryQuantity(list.id, cardId, printingId, edition, () => (onList ? 0 : 1))
+                      void changeEntryQuantity(list.id, cardId, printingId, edition, null, () => (onList ? 0 : 1))
                     }
                   />
                   <span>{list.name}</span>

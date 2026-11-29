@@ -11,3 +11,7 @@ export const DEFAULT_CONDITION: Condition = "nm";
 export function makeEmptyConditionCounts(): ConditionCounts {
   return { nm: 0, lp: 0, hp: 0 };
 }
+
+export function sumConditionCounts(counts: ConditionCounts): number {
+  return CONDITIONS.reduce((total, condition) => total + counts[condition], 0);
+}

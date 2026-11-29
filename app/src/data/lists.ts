@@ -1,3 +1,5 @@
+import { makeEmptyConditionCounts } from "./conditions";
+import type { Condition, ConditionCounts } from "./conditions";
 import { findLiveGroups } from "./entryGroups";
 import type { EntryGroup } from "./entryGroups";
 import { getGroup, groupBy } from "./recordGroupingHelpers";
@@ -8,8 +10,10 @@ import {
   createListInDatabase,
   deleteListInDatabase,
   getEntryKey,
+  getOwnedCopiesOrThrow,
   loadListsFromDatabase,
   OWNED_LIST_ID,
+  removeEntryInDatabase,
   renameListInDatabase,
   setEntriesGroupsInDatabase,
 } from "./listsDb";
@@ -72,8 +76,8 @@ async function loadListsState(): Promise<ListsState> {
 }
 
 // Components should only ever read through useLiveLists (and useLiveListsDirtyCount, for how many records still have to
-// be synced), change entries through changeEntryQuantity and setEntriesGroups, and change lists through createList,
-// renameList, and deleteList.
+// be synced), change entries through changeEntryQuantity, removeEntry and setEntriesGroups, and change lists through
+// createList, renameList, and deleteList.
 const listsStore = createMemoryStore<ListsState>({
   name: "lists",
   initialState: makeState("loading", null, [], []),
@@ -109,15 +113,33 @@ export const clearLists = listsStore.clear;
 // going through the functions below (see MemoryStore.notifyOtherTabs).
 export const notifyOtherTabsOfLists = listsStore.notifyOtherTabs;
 
+// The entry of this edition of this printing on the list, or undefined if it isn't on it.
+function findEntry(
+  listsState: ListsState,
+  listId: string,
+  printingId: string,
+  edition: Edition,
+): ListEntryRecord | undefined {
+  const entries = getGroup(listsState.byPrinting, printingId);
+  return entries.find((candidate) => candidate.listId === listId && candidate.edition === edition);
+}
+
+// How many copies of this edition of this printing are on the list, in total: on Owned, the copies in every condition
+// together (see getEntryCopies for the split).
 export function getEntryQuantity(
   listsState: ListsState,
   listId: string,
   printingId: string,
   edition: Edition,
 ): number {
-  const entries = getGroup(listsState.byPrinting, printingId);
-  const entry = entries.find((candidate) => candidate.listId === listId && candidate.edition === edition);
+  const entry = findEntry(listsState, listId, printingId, edition);
   return entry === undefined ? 0 : entry.quantity;
+}
+
+// How many copies of this edition of this printing are Owned in each condition (all zero if none are owned).
+export function getEntryCopies(listsState: ListsState, printingId: string, edition: Edition): ConditionCounts {
+  const entry = findEntry(listsState, OWNED_LIST_ID, printingId, edition);
+  return entry === undefined ? makeEmptyConditionCounts() : getOwnedCopiesOrThrow(entry);
 }
 
 // How many lists other than Owned hold this edition of this printing. There is at most one entry per list, printing and
@@ -176,10 +198,13 @@ function applyList(list: ListRecord): void {
   listsStore.setState(makeState(state.status, state.error, activeLists, activeEntries));
 }
 
-// Changes how many of this printing's edition are on the list (0 removes it). `cardId` is the card the printing
-// belongs to (it has to be the right one, see ListEntryRecord). `change` gets the quantity the
-// database has right now and returns the new one: (current) => current + 1, or () => 1 to put it on a list.
-// The database keeps the result between 0 and the list's maximum (1 on every list except Owned).
+// Changes how many of this printing's edition are on the list (0 removes it, but see removeEntry for taking an Owned
+// entry off in every condition at once). `cardId` is the card the printing belongs to (it has to be the right one, see
+// ListEntryRecord). `condition` is the condition whose copies change: required on Owned, and null on every other list
+// (the wrong one throws). `change` gets the quantity the database has right now (of that condition, on Owned) and
+// returns the new one: (current) => current + 1, or () => 1 to put it on a list.
+// The database keeps the result between 0 and the list's maximum (1 on every list except Owned, where it is per
+// condition).
 // The new quantity shows up once it has been saved. "saved" also covers the database already holding the quantity
 // that was asked for, in which case nothing is written.
 export function changeEntryQuantity(
@@ -187,10 +212,25 @@ export function changeEntryQuantity(
   cardId: string,
   printingId: string,
   edition: Edition,
+  condition: Condition | null,
   change: (current: number) => number,
 ): Promise<SaveResult> {
   return listsStore.enqueueChange("Couldn't save list entry", async () => {
-    const entry = await changeEntryQuantityInDatabase(listId, cardId, printingId, edition, change);
+    const entry = await changeEntryQuantityInDatabase(listId, cardId, printingId, edition, condition, change);
+    if (entry !== null) {
+      applyEntries([entry]);
+      listsStore.notifyOtherTabs();
+    }
+    return SAVED_WITHOUT_RECORD;
+  });
+}
+
+// Takes this printing's edition off the list entirely: on Owned, every copy in every condition at once. `cardId` is the
+// card the printing belongs to (it has to be the right one, see ListEntryRecord). The entry leaves memory once the
+// removal has been saved. "saved" also covers the entry already being off the list, in which case nothing is written.
+export function removeEntry(listId: string, cardId: string, printingId: string, edition: Edition): Promise<SaveResult> {
+  return listsStore.enqueueChange("Couldn't remove list entry", async () => {
+    const entry = await removeEntryInDatabase(listId, cardId, printingId, edition);
     if (entry !== null) {
       applyEntries([entry]);
       listsStore.notifyOtherTabs();

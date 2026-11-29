@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { editionLabel } from "../data/editions";
 import { getRecordName } from "../data/foundPrintings";
 import type { RecordWithFoundPrinting } from "../data/foundPrintings";
-import { changeEntryQuantity } from "../data/lists";
+import { removeEntry } from "../data/lists";
 import type { EntryOwnership } from "../data/lists";
 import { OWNED_LIST_ID } from "../data/listsDb";
 import type { ListEntryRecord } from "../data/listsDb";
@@ -38,7 +38,7 @@ export function ListEntryTile({
   const quantityTag = entry.listId === OWNED_LIST_ID ? <span className="tag">×{entry.quantity}</span> : null;
 
   async function handleRemove() {
-    // More than one copy is only possible on Owned, and removing takes all of them off at once.
+    // More than one copy is only possible on Owned, and removing takes all of them off at once, in every condition.
     if (entry.quantity > 1) {
       const confirmed = window.confirm(
         `Remove all ${entry.quantity} copies of "${name}" (${editionText}) from Owned?`,
@@ -48,7 +48,7 @@ export function ListEntryTile({
       }
     }
     setRemoving(true);
-    await changeEntryQuantity(entry.listId, entry.cardId, entry.printingId, entry.edition, () => 0);
+    await removeEntry(entry.listId, entry.cardId, entry.printingId, entry.edition);
     // On success this tile is gone; on failure it stays, and the banner explains.
     setRemoving(false);
   }

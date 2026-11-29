@@ -1,4 +1,4 @@
-import { DEFAULT_CONDITION, makeEmptyConditionCounts } from "./conditions";
+import { DEFAULT_CONDITION, makeEmptyConditionCounts, sumConditionCounts } from "./conditions";
 import type { Condition, ConditionCounts } from "./conditions";
 import { createConnectionGetter, putAll, requestToPromise } from "./indexedDb";
 import type { IndexedDbConnection } from "./indexedDb";
@@ -19,7 +19,7 @@ import type { RecordSaveResult, RemoteRecord } from "./recordConventions";
 import type { Edition } from "./types";
 
 // The database layer for lists. Only lists.ts may call the functions that change data (changeEntryQuantityInDatabase,
-// setEntriesGroupsInDatabase, createListInDatabase, renameListInDatabase, deleteListInDatabase,
+// removeEntryInDatabase, setEntriesGroupsInDatabase, createListInDatabase, renameListInDatabase, deleteListInDatabase,
 // clearListsInDatabase): it keeps memory and the other tabs in step with the database, and a direct call would skip
 // that. Reading with loadListsFromDatabase is fine anywhere (e.g. the dev panel). bindersDb.ts is the same layer for
 // binders and is laid out the same way; what both do alike lives in indexedDb.ts and recordConventions.ts.
@@ -233,26 +233,62 @@ export function getEntryKey(entry: ListEntryRecord): string {
   return JSON.stringify([entry.listId, entry.cardId, entry.printingId, entry.edition]);
 }
 
+// The copies an Owned entry holds in each condition, none if there is no entry.
+export function getOwnedCopiesOrThrow(entry: ListEntryRecord | undefined): ConditionCounts {
+  if (entry === undefined) {
+    return makeEmptyConditionCounts();
+  }
+  if (entry.copiesByCondition === null) {
+    throw new Error(`The Owned entry ${getEntryKey(entry)} has no copies by condition`);
+  }
+  return entry.copiesByCondition;
+}
+
 // --- Operations ---
 
+// What a removed entry looks like, as the changes to write over it: no copies (zero counts on Owned, null on every other
+// list) and out of its group (see ListEntryRecord.groupId).
+function getRemovedEntryChanges(listId: string) {
+  return {
+    quantity: 0,
+    copiesByCondition: listId === OWNED_LIST_ID ? makeEmptyConditionCounts() : null,
+    groupId: null,
+  };
+}
+
+// The most copies a list holds in one place: of one condition on Owned, of one entry on every other list.
 function getMaxQuantity(listId: string): number {
   return listId === OWNED_LIST_ID ? Infinity : 1;
 }
 
-// Changes one entry's quantity inside a single transaction, so the current quantity is read and the new one written
-// with nothing able to write in between, even from another tab (IndexedDB runs transactions that write to the same
-// store one at a time, across every tab). `cardId` must be the card that `printingId` belongs to (see ListEntryRecord).
-// `change` gets the current quantity (0 if the entry isn't on the list) and
-// returns the new one, which is kept between 0 and the list's maximum. Below 0 is clamped quietly, because a stale
-// screen can ask for it (another tab already removed the entry). Above the maximum is a mistake in the caller, so it
-// is clamped too but logged, should be impossible. Resolves with the entry as saved, or null if nothing needed saving.
+// Changes how many copies of one entry are held, inside a single transaction, so the current count is read and the new
+// one written with nothing able to write in between, even from another tab (IndexedDB runs transactions that write to
+// the same store one at a time, across every tab). `cardId` must be the card that `printingId` belongs to (see
+// ListEntryRecord).
+// `condition` says which count changes: the Owned list holds copies per condition, so it needs one, and every other
+// list has none, so it needs null. The wrong one for the list is a mistake in the caller and throws.
+// `change` gets the current count (0 if the entry isn't on the list): of that condition on Owned, of the entry on every
+// other list. It returns the new one, which is kept between 0 and the list's maximum. Below 0 is clamped quietly,
+// because a stale screen can ask for it (another tab already removed the copy). Above the maximum is a mistake in the
+// caller, so it is clamped too but logged, should be impossible. On Owned the entry's quantity is written as the sum of
+// its counts. An entry that ends up with none is removed, and leaves its group in the same write.
+// Resolves with the entry as saved, or null if nothing needed saving.
 export async function changeEntryQuantityInDatabase(
   listId: string,
   cardId: string,
   printingId: string,
   edition: Edition,
+  condition: Condition | null,
   change: (current: number) => number,
 ): Promise<ListEntryRecord | null> {
+  const isOwned = listId === OWNED_LIST_ID;
+  if (isOwned && condition === null) {
+    throw new Error("Changing copies on the Owned list needs a condition");
+  }
+  if (!isOwned && condition !== null) {
+    throw new Error(`The list "${listId}" has no conditions, but "${condition}" was given`);
+  }
+
   const connection = await getListsConnection();
   return connection.runTransaction([LISTS_STORE, ENTRIES_STORE], "readwrite", async (tx) => {
     await getLiveListOrThrow(tx.objectStore(LISTS_STORE), listId);
@@ -261,15 +297,20 @@ export async function changeEntryQuantityInDatabase(
     const existing: ListEntryRecord | undefined = await requestToPromise(
       store.get([listId, cardId, printingId, edition]),
     );
-    const current = existing === undefined ? 0 : existing.quantity;
+    let current;
+    if (condition === null) {
+      current = existing === undefined ? 0 : existing.quantity;
+    } else {
+      current = getOwnedCopiesOrThrow(existing)[condition];
+    }
 
     const wanted = change(current);
     const maxQuantity = getMaxQuantity(listId);
     if (wanted > maxQuantity) {
       console.warn(`Asked for ${wanted} of one edition on list "${listId}", which holds at most ${maxQuantity}`);
     }
-    const quantity = Math.min(Math.max(wanted, 0), maxQuantity);
-    if (quantity === current) {
+    const count = Math.min(Math.max(wanted, 0), maxQuantity);
+    if (count === current) {
       return null;
     }
 
@@ -286,11 +327,42 @@ export async function changeEntryQuantityInDatabase(
       updatedAt: 0,
       dirty: 0,
     };
-    // Stopgap until the write path takes a condition: every Owned copy is NM, so the record stays valid.
-    const copiesByCondition: ConditionCounts | null = listId === OWNED_LIST_ID ? { nm: quantity, lp: 0, hp: 0 } : null;
-    // Removing an entry takes it out of its group in the same write (see ListEntryRecord.groupId).
-    const changes = quantity === 0 ? { quantity, copiesByCondition, groupId: null } : { quantity, copiesByCondition };
+    let copiesByCondition: ConditionCounts | null = null;
+    let quantity = count;
+    if (condition !== null) {
+      copiesByCondition = { ...getOwnedCopiesOrThrow(existing), [condition]: count };
+      quantity = sumConditionCounts(copiesByCondition);
+    }
+    const changes = quantity === 0 ? getRemovedEntryChanges(listId) : { quantity, copiesByCondition };
     const entry = changedRecord(baseEntry, changes, Date.now());
+    await requestToPromise(store.put(entry));
+    return entry;
+  });
+}
+
+// Removes one entry from its list (on Owned, every copy in every condition), inside a single transaction. The
+// counts go to zero (Owned) or null (every other list), and the entry leaves its group in the same write. An
+// entry that isn't on the list is skipped quietly because a stale screen can ask for it. Lists that don't
+// exist or are deleted throw. Resolves with the entry as saved, or null if nothing needed saving.
+export async function removeEntryInDatabase(
+  listId: string,
+  cardId: string,
+  printingId: string,
+  edition: Edition,
+): Promise<ListEntryRecord | null> {
+  const connection = await getListsConnection();
+  return connection.runTransaction([LISTS_STORE, ENTRIES_STORE], "readwrite", async (tx) => {
+    await getLiveListOrThrow(tx.objectStore(LISTS_STORE), listId);
+
+    const store = tx.objectStore(ENTRIES_STORE);
+    const existing: ListEntryRecord | undefined = await requestToPromise(
+      store.get([listId, cardId, printingId, edition]),
+    );
+    if (existing === undefined || existing.quantity <= 0) {
+      return null;
+    }
+
+    const entry = changedRecord(existing, getRemovedEntryChanges(listId), Date.now());
     await requestToPromise(store.put(entry));
     return entry;
   });
@@ -430,7 +502,7 @@ export async function deleteListInDatabase(listId: string): Promise<ListRecord> 
     const deletedList = changedRecord(list, { deleted: true }, now);
     const removedEntries = listEntries
       .filter((entry) => entry.quantity > 0)
-      .map((entry) => changedRecord(entry, { quantity: 0, groupId: null }, now));
+      .map((entry) => changedRecord(entry, getRemovedEntryChanges(listId), now));
 
     await Promise.all([requestToPromise(listStore.put(deletedList)), putAll(entryStore, removedEntries)]);
     return deletedList;

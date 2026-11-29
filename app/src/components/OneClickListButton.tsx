@@ -42,7 +42,7 @@ export function OneClickListButton({
       // won't flip a change in an unexpected direction. It will always set it to the state
       // expected from the button UI.
       onClick={() =>
-        void changeEntryQuantity(oneClickList.id, cardId, printingId, edition, () => (onList ? 0 : 1))
+        void changeEntryQuantity(oneClickList.id, cardId, printingId, edition, null, () => (onList ? 0 : 1))
       }
     >
       <OneClickListIcon listId={oneClickList.id} filled={onList} />
