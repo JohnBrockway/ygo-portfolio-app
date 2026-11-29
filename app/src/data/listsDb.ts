@@ -1,3 +1,5 @@
+import { DEFAULT_CONDITION, makeEmptyConditionCounts } from "./conditions";
+import type { Condition, ConditionCounts } from "./conditions";
 import { createConnectionGetter, putAll, requestToPromise } from "./indexedDb";
 import type { IndexedDbConnection } from "./indexedDb";
 import {
@@ -28,7 +30,7 @@ import type { Edition } from "./types";
 // fine anywhere.
 
 const DB_NAME = "ygo-lists";
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 const LISTS_STORE = "lists";
 const ENTRIES_STORE = "entries";
@@ -37,8 +39,8 @@ export const OWNED_LIST_ID = "owned";
 export const WISHLIST_LIST_ID = "wishlist";
 
 const BUILT_IN_LISTS = [
-  { id: OWNED_LIST_ID, name: "Owned", order: 0 },
-  { id: WISHLIST_LIST_ID, name: "Wishlist", order: 1 },
+  { id: OWNED_LIST_ID, name: "Owned", order: 0, minimumCondition: null },
+  { id: WISHLIST_LIST_ID, name: "Wishlist", order: 1, minimumCondition: DEFAULT_CONDITION },
 ];
 
 export interface ListRecord {
@@ -46,6 +48,8 @@ export interface ListRecord {
   name: string;
   order: number;
   builtIn: boolean;
+  // The worst condition a copy can be in and still count toward this list. null on Owned, which has no standard.
+  minimumCondition: Condition | null;
   deleted: boolean;
   createdAt: number;
   updatedAt: number;
@@ -62,9 +66,11 @@ export interface ListEntryRecord {
   cardId: string;
   printingId: string;
   edition: Edition;
-  // Owned list: number of copies. Every other list: always 1.
+  // Total copies. Owned list: the sum of copiesByCondition. Every other list: always 1.
   // 0 means removed; the record is kept until the removal has been synced.
   quantity: number;
+  // Owned list: the copies in each condition. Every other list: null.
+  copiesByCondition: ConditionCounts | null;
   // The group the entry belongs to on its list, or null (see entryGroups.ts for what makes a group). Only lists other
   // than Owned have groups. Set to null in the same write that removes the entry, so a removed entry never carries one.
   groupId: string | null;
@@ -105,21 +111,51 @@ function upgradeSchema(db: IDBDatabase, oldVersion: number, tx: IDBTransaction):
     createTrackedStore(db, LISTS_STORE, "id");
     createTrackedStore(db, ENTRIES_STORE, ["listId", "cardId", "printingId", "edition"]);
   }
-  if (oldVersion < 2) {
-    addGroupIdToEntries(tx);
+  if (oldVersion < 3) {
+    upgradeEntries(tx);
+    addMinimumConditionToLists(tx);
   }
 }
 
-// Version 2 gave every entry a groupId. Entries from before it get none (null), and are marked dirty so the next sync
-// uploads the field and the cloud's documents have it too. updatedAt stays as it was: nothing the user did changed, so
-// this must not win a merge against a real edit made on another device. (Removed entries still waiting to be synced are
-// already dirty.) Does nothing on a new database, which has no entries yet.
-function addGroupIdToEntries(tx: IDBTransaction): void {
+// Versions 2 and 3 gave every entry a groupId and a copiesByCondition. Entries from before version 2 get no group
+// (null), and a groupId an entry already has is kept. copiesByCondition is null, except on the Owned list, which holds
+// copies per condition: Owned was empty when this was written, so an Owned entry that still has copies (quantity above
+// 0) can't be converted without guessing a condition, and the upgrade throws instead. A removed Owned entry (quantity
+// 0) has no copies in any condition, so it gets zero counts. Every entry is marked dirty so the next sync uploads the
+// new fields and the cloud's documents have them too. updatedAt stays as it was: nothing the user did changed, so this
+// must not win a merge against a real edit made on another device. Does nothing on a new database, which has no
+// entries yet.
+function upgradeEntries(tx: IDBTransaction): void {
   const request = tx.objectStore(ENTRIES_STORE).openCursor();
   request.onsuccess = () => {
     const cursor = request.result;
     if (cursor !== null) {
-      cursor.update({ ...cursor.value, groupId: null, dirty: 1 });
+      const entry = cursor.value as ListEntryRecord;
+      const isOwned = entry.listId === OWNED_LIST_ID;
+      if (isOwned && entry.quantity > 0) {
+        throw new Error(
+          `Can't upgrade the Owned entry ${getEntryKey(entry)}: its ${entry.quantity} copies have no known condition`,
+        );
+      }
+      const copiesByCondition = isOwned ? makeEmptyConditionCounts() : null;
+      cursor.update({ ...entry, groupId: entry.groupId ?? null, copiesByCondition, dirty: 1 });
+      cursor.continue();
+    }
+  };
+}
+
+// Version 3 gave every list a minimumCondition: null on Owned, which has no standard, and "nm" on every other list
+// (written out, not DEFAULT_CONDITION, because a migration has to keep doing what it did when it was written).
+// User-made lists are marked dirty like the entries, so the cloud's documents get the field too. Built-in lists are
+// not: they are never synced, every device seeds its own. updatedAt stays as it was, as in upgradeEntries.
+function addMinimumConditionToLists(tx: IDBTransaction): void {
+  const request = tx.objectStore(LISTS_STORE).openCursor();
+  request.onsuccess = () => {
+    const cursor = request.result;
+    if (cursor !== null) {
+      const list = cursor.value as ListRecord;
+      const minimumCondition = list.id === OWNED_LIST_ID ? null : "nm";
+      cursor.update({ ...list, minimumCondition, dirty: list.builtIn ? list.dirty : 1 });
       cursor.continue();
     }
   };
@@ -245,12 +281,15 @@ export async function changeEntryQuantityInDatabase(
       printingId,
       edition,
       quantity: 0,
+      copiesByCondition: null,
       groupId: null,
       updatedAt: 0,
       dirty: 0,
     };
+    // Stopgap until the write path takes a condition: every Owned copy is NM, so the record stays valid.
+    const copiesByCondition: ConditionCounts | null = listId === OWNED_LIST_ID ? { nm: quantity, lp: 0, hp: 0 } : null;
     // Removing an entry takes it out of its group in the same write (see ListEntryRecord.groupId).
-    const changes = quantity === 0 ? { quantity, groupId: null } : { quantity };
+    const changes = quantity === 0 ? { quantity, copiesByCondition, groupId: null } : { quantity, copiesByCondition };
     const entry = changedRecord(baseEntry, changes, Date.now());
     await requestToPromise(store.put(entry));
     return entry;
@@ -336,6 +375,7 @@ export async function createListInDatabase(name: string): Promise<SaveResult> {
       name: trimmedName,
       order: getNextOrder(existingLists),
       builtIn: false,
+      minimumCondition: DEFAULT_CONDITION,
       deleted: false,
       createdAt: now,
       updatedAt: now,
