@@ -1,29 +1,48 @@
 import type { ReactNode } from "react";
 import { ListMeta } from "../components/ListMeta";
+import { ListStandardSelect } from "../components/ListStandardSelect";
 import { NameForm } from "../components/NameForm";
 import { SummaryRow } from "../components/SummaryRow";
-import { canChangeLists, createList, deleteList, getListEntries, renameList, useLiveLists } from "../data/lists";
+import type { EntryGroup } from "../data/entryGroups";
+import {
+  canChangeLists,
+  createList,
+  deleteList,
+  getListEntries,
+  getListGroups,
+  renameList,
+  useLiveLists,
+} from "../data/lists";
 import type { ListEntryRecord, ListRecord } from "../data/listsDb";
 
 function ListSummaryRow({
   list,
   entries,
+  groups,
   changesDisabled,
 }: {
   list: ListRecord;
   entries: readonly ListEntryRecord[];
+  groups: readonly EntryGroup[];
   changesDisabled: boolean;
 }) {
+  // Only the lists of the user's own have a standard they can change.
+  let standardSelect: ReactNode = null;
+  if (!list.builtIn) {
+    standardSelect = <ListStandardSelect list={list} disabled={changesDisabled} />;
+  }
+
   return (
     <SummaryRow
       noun="list"
       name={list.name}
-      meta={<ListMeta list={list} entries={entries} />}
+      meta={<ListMeta list={list} entries={entries} groups={groups} />}
       openTo={`/lists/${list.id}`}
       builtIn={list.builtIn}
       editable={!list.builtIn}
       changesDisabled={changesDisabled}
       deleteConsequence="Will not affect card status on any other list."
+      extraControls={standardSelect}
       renameRecord={(name) => renameList(list.id, name)}
       deleteRecord={() => deleteList(list.id)}
     />
@@ -61,6 +80,7 @@ export function ListsPage() {
             <ListSummaryRow
               list={list}
               entries={getListEntries(listsState, list.id)}
+              groups={getListGroups(listsState, list.id)}
               changesDisabled={changesDisabled}
             />
           </li>

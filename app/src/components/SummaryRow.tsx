@@ -18,6 +18,8 @@ type SummaryRowProps = {
   changesDisabled: boolean;
   // Said after the question when the user is asked to confirm a deletion.
   deleteConsequence: string;
+  // Further controls, shown between the details and the buttons. Up to the caller.
+  extraControls?: ReactNode;
   renameRecord: (name: string) => Promise<RecordSaveResult<unknown>>;
   deleteRecord: () => Promise<unknown>;
 };
@@ -32,6 +34,7 @@ export function SummaryRow({
   editable,
   changesDisabled,
   deleteConsequence,
+  extraControls,
   renameRecord,
   deleteRecord,
 }: SummaryRowProps) {
@@ -68,9 +71,12 @@ export function SummaryRow({
 
   return (
     <div className="row">
-      <div className="row-title">{name}</div>
-      {builtIn ? <span className="tag">Built-in</span> : null}
+      <div className="row-heading">
+        <div className="row-title">{name}</div>
+        {builtIn ? <span className="tag">Built-in</span> : null}
+      </div>
       {meta}
+      {extraControls}
       <div className="row-actions">
         <Link
           to={openTo}

@@ -16,6 +16,7 @@ import {
   removeEntryInDatabase,
   renameListInDatabase,
   setEntriesGroupsInDatabase,
+  setListMinimumConditionInDatabase,
 } from "./listsDb";
 import type { GroupAssignment, ListEntryRecord, ListRecord, SaveResult } from "./listsDb";
 import { canChangeState, createMemoryStore, replaceActiveRecords } from "./memoryStore";
@@ -68,7 +69,7 @@ async function loadListsState(): Promise<ListsState> {
 
 // Components should only ever read through useLiveLists (and useLiveListsDirtyCount, for how many records still have to
 // be synced), change entries through changeEntryQuantity, removeEntry and setEntriesGroups, and change lists through
-// createList, renameList, and deleteList.
+// createList, renameList, setListMinimumCondition, and deleteList.
 const listsStore = createMemoryStore<ListsState>({
   name: "lists",
   initialState: makeState("loading", null, [], []),
@@ -256,6 +257,20 @@ export function renameList(listId: string, name: string): Promise<SaveResult> {
       listsStore.notifyOtherTabs();
     }
     return result;
+  });
+}
+
+// Sets the standard of a list of the user's own (never a built-in one): the worst condition a copy can be in and still
+// count toward it. The new standard shows up once it has been saved, and the badges follow, since they are worked out
+// from the lists. "saved" also covers the list already having that standard, in which case nothing is written.
+export function setListMinimumCondition(listId: string, condition: Condition): Promise<SaveResult> {
+  return listsStore.enqueueChange("Couldn't change list standard", async () => {
+    const list = await setListMinimumConditionInDatabase(listId, condition);
+    if (list !== null) {
+      applyList(list);
+      listsStore.notifyOtherTabs();
+    }
+    return SAVED_WITHOUT_RECORD;
   });
 }
 

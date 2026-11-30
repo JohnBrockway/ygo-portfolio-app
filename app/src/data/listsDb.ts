@@ -19,10 +19,10 @@ import type { RecordSaveResult, RemoteRecord } from "./recordConventions";
 import type { Edition } from "./types";
 
 // The database layer for lists. Only lists.ts may call the functions that change data (changeEntryQuantityInDatabase,
-// removeEntryInDatabase, setEntriesGroupsInDatabase, createListInDatabase,
-// renameListInDatabase, deleteListInDatabase, clearListsInDatabase): it keeps memory and the other tabs in step with
-// the database, and a direct call would skip that. Reading with loadListsFromDatabase is fine anywhere (e.g. the dev
-// panel). bindersDb.ts is the same layer for binders and is laid out the same way; what both do alike lives in
+// removeEntryInDatabase, setEntriesGroupsInDatabase, createListInDatabase, renameListInDatabase,
+// setListMinimumConditionInDatabase, deleteListInDatabase, clearListsInDatabase): it keeps memory and the other tabs in
+// step with the database, and a direct call would skip that. Reading with loadListsFromDatabase is fine anywhere (e.g.
+// the dev panel). bindersDb.ts is the same layer for binders and is laid out the same way; what both do alike lives in
 // indexedDb.ts and recordConventions.ts.
 //
 // The sync-only functions (markListsDataSyncedInDatabase, applyRemoteListsDataToDatabase) are the exception to the
@@ -207,12 +207,13 @@ function getLiveListOrThrow(listStore: IDBObjectStore, listId: string): Promise<
   return getLiveRecordOrThrow<ListRecord>(listStore, listId, `List "${listId}"`);
 }
 
-// Reads a list the user may rename or delete: it must exist, not be deleted, and not be built in. Anything else is a
-// mistake in the caller (the UI doesn't offer these actions) or a stale screen, so it throws.
+// Reads a list the user may change (rename, delete, or set the standard of): it must exist, not be deleted, and not be
+// built in. Anything else is a mistake in the caller (the UI doesn't offer these actions) or a stale screen, so it
+// throws.
 async function getMutableListOrThrow(listStore: IDBObjectStore, listId: string): Promise<ListRecord> {
   const list = await getLiveListOrThrow(listStore, listId);
   if (list.builtIn) {
-    throw new Error(`The built-in list "${list.name}" can't be renamed or deleted`);
+    throw new Error(`The built-in list "${list.name}" can't be renamed, deleted or given another standard`);
   }
   return list;
 }
@@ -485,6 +486,28 @@ export async function renameListInDatabase(listId: string, name: string): Promis
     const renamedList = changedRecord(list, { name: trimmedName }, Date.now());
     await requestToPromise(store.put(renamedList));
     return { status: "saved", record: renamedList, nameProblem: null };
+  });
+}
+
+// Sets the standard of a user-made list: the worst condition a copy can be in and still count toward it (see
+// ListRecord.minimumCondition). Built-in lists, and lists that don't exist or are deleted, throw (see
+// getMutableListOrThrow). A list that already has that standard is left alone, and nothing is written. Resolves with
+// the list as saved, or null if nothing needed saving.
+export async function setListMinimumConditionInDatabase(
+  listId: string,
+  condition: Condition,
+): Promise<ListRecord | null> {
+  const connection = await getListsConnection();
+  return connection.runTransaction([LISTS_STORE], "readwrite", async (tx): Promise<ListRecord | null> => {
+    const store = tx.objectStore(LISTS_STORE);
+    const list = await getMutableListOrThrow(store, listId);
+    if (list.minimumCondition === condition) {
+      return null;
+    }
+
+    const changedList = changedRecord(list, { minimumCondition: condition }, Date.now());
+    await requestToPromise(store.put(changedList));
+    return changedList;
   });
 }
 

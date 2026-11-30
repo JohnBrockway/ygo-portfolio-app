@@ -491,15 +491,16 @@ export function ListDetailPage() {
     );
   } else {
     const entries = getListEntries(listsState, list.id);
+    const groups = getListGroups(listsState, list.id);
     content = (
       <>
         <h1>{list.name}</h1>
-        <ListMeta list={list} entries={entries} />
+        <ListMeta list={list} entries={entries} groups={groups} />
         <ListContents
           key={list.id}
           listId={list.id}
           entries={entries}
-          groups={getListGroups(listsState, list.id)}
+          groups={groups}
           data={data}
           listsState={listsState}
           changesDisabled={changesDisabled}
