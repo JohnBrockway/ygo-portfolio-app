@@ -31,3 +31,17 @@ export function formatConditionCounts(counts: ConditionCounts): string {
     .map((condition) => `${counts[condition]} ${CONDITION_LABELS[condition]}`)
     .join(" · ");
 }
+
+// Whether a copy in `condition` is at least as good as `minimum`.
+export function isAtLeast(condition: Condition, minimum: Condition): boolean {
+  return CONDITIONS.indexOf(condition) <= CONDITIONS.indexOf(minimum);
+}
+
+// The total of the counts of the conditions that are at least as good as `minimum`. For copies, these are the ones good
+// enough for a list with that minimum condition.
+export function sumConditionCountsAtLeast(counts: ConditionCounts, minimum: Condition): number {
+  return CONDITIONS.filter((condition) => isAtLeast(condition, minimum)).reduce(
+    (total, condition) => total + counts[condition],
+    0,
+  );
+}
