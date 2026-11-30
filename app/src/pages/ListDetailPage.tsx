@@ -17,8 +17,8 @@ import { editionLabel } from "../data/editions";
 import type { EntryGroup } from "../data/entryGroups";
 import { buildFoundPrintingsById, getRecordName, joinRecordsWithMasterData } from "../data/foundPrintings";
 import type { RecordWithFoundPrinting } from "../data/foundPrintings";
-import { canChangeLists, getEntryOwnership, getListEntries, getListGroups, useLiveLists } from "../data/lists";
-import type { EntryOwnership, ListsState } from "../data/lists";
+import { canChangeLists, getListEntries, getListGroups, useLiveLists } from "../data/lists";
+import type { ListsState } from "../data/lists";
 import { getEntryKey, OWNED_LIST_ID } from "../data/listsDb";
 import type { ListEntryRecord } from "../data/listsDb";
 import { loadMasterData } from "../data/masterData";
@@ -28,12 +28,12 @@ import type { TileSelection } from "../data/tileSelection";
 import type { MasterData } from "../data/types";
 import { useLoadOnMount } from "../data/useLoadOnMount";
 
-// A list entry prepared for filtering: the lowercase text the search filter matches against, and its ownership looked up
-// once. The tile's badge and the "Unowned" filter both read the ownership, so neither repeats the lookup.
+// A list entry prepared for filtering: the lowercase text the search filter matches against, and its satisfaction looked
+// up once. The tile's badge and the "Unowned" filter both read the satisfaction, so neither repeats the lookup.
 type ListTileEntry = {
   tile: RecordWithFoundPrinting<ListEntryRecord>;
   searchText: string;
-  ownership: EntryOwnership | null;
+  satisfaction: DemandSatisfaction | null;
   allRequiredCopiesOwned: boolean;
 };
 
@@ -44,13 +44,26 @@ interface ListDisplayItem {
   tileEntries: [ListTileEntry, ...ListTileEntry[]];
 }
 
-// What the owned badge on a list entry's tile shows, or null where the tile has no badge. The Owned list has none: the
-// badge says how much of what the other lists want is owned, and on Owned the tile is the owned copies themselves.
-function getTileOwnership(listsState: ListsState, record: ListEntryRecord): EntryOwnership | null {
+// What the owned badge on a list entry's tile shows, or null where the tile has no badge. There is no badge on:
+// - the Owned list
+// - a member within a group: the group is the demand, so its own tile carries the badge (see getGroupSatisfaction)
+// Every other entry is a demand of its own, so it has a satisfaction, and a missing one is a mistake.
+function getTileSatisfaction(
+  satisfactions: ReadonlyMap<string, DemandSatisfaction>,
+  liveGroupIds: ReadonlySet<string>,
+  record: ListEntryRecord,
+): DemandSatisfaction | null {
   if (record.listId === OWNED_LIST_ID) {
     return null;
   }
-  return getEntryOwnership(listsState, record.printingId, record.edition);
+  if (record.groupId !== null && liveGroupIds.has(record.groupId)) {
+    return null;
+  }
+  const satisfaction = satisfactions.get(getEntryKey(record));
+  if (satisfaction === undefined) {
+    throw new Error(`No satisfaction was worked out for entry "${getEntryKey(record)}" of list "${record.listId}"`);
+  }
+  return satisfaction;
 }
 
 // The text a tile's search filter matches against.
@@ -68,15 +81,17 @@ function getTileSearchText({ record, found }: RecordWithFoundPrinting<ListEntryR
 // per keystroke.
 function buildListTileEntries(
   tiles: readonly RecordWithFoundPrinting<ListEntryRecord>[],
-  listsState: ListsState,
+  groups: readonly EntryGroup[],
+  satisfactions: ReadonlyMap<string, DemandSatisfaction>,
 ): ListTileEntry[] {
+  const liveGroupIds = new Set(groups.map((group) => group.groupId));
   return tiles.map((tile): ListTileEntry => {
-    const ownership = getTileOwnership(listsState, tile.record);
+    const satisfaction = getTileSatisfaction(satisfactions, liveGroupIds, tile.record);
     return {
       tile,
       searchText: getTileSearchText(tile),
-      ownership,
-      allRequiredCopiesOwned: isCollectionComplete(ownership),
+      satisfaction,
+      allRequiredCopiesOwned: isCollectionComplete(satisfaction),
     };
   });
 }
@@ -226,13 +241,20 @@ function ListContents({
   const [expandedGroupIds, setExpandedGroupIds] = useState<ReadonlySet<string>>(() => new Set());
   const tokens = useMemo(() => splitQuery(query), [query]);
 
+  // Worked out once per change to lists (see getDemandSatisfaction), so this is a lookup, not a calculation, and the same
+  // map comes back until lists change.
+  const satisfactions = getDemandSatisfaction(listsState);
+
   // Built once per data load, not per change to the list.
   const foundPrintingsById = useMemo(() => buildFoundPrintingsById(data), [data]);
   const tiles = useMemo(
     () => joinRecordsWithMasterData(entries, foundPrintingsById),
     [entries, foundPrintingsById],
   );
-  const tileEntries = useMemo(() => buildListTileEntries(tiles, listsState), [tiles, listsState]);
+  const tileEntries = useMemo(
+    () => buildListTileEntries(tiles, groups, satisfactions),
+    [tiles, groups, satisfactions],
+  );
   const displayItems = useMemo(() => buildListDisplayItems(tileEntries, groups), [tileEntries, groups]);
 
   if (tiles.length === 0) {
@@ -241,9 +263,6 @@ function ListContents({
 
   // Groups only exist on the other lists: Owned holds real copies, so "any of these" makes no sense there.
   const isOwnedList = listId === OWNED_LIST_ID;
-
-  // Worked out once per change to lists (see getDemandSatisfaction), so this is a lookup, not a calculation.
-  const satisfactions = getDemandSatisfaction(listsState);
 
   function matchesSearch({ searchText }: ListTileEntry): boolean {
     return matchesAllTokensInLowerText(searchText, tokens);
@@ -304,7 +323,7 @@ function ListContents({
       <li key={getTileKey(tileEntry.tile.record)}>
         <ListEntryTile
           listEntry={tileEntry.tile}
-          ownership={tileEntry.ownership}
+          satisfaction={tileEntry.satisfaction}
           changesDisabled={changesDisabled}
           selection={getEntrySelection(tileEntry.tile.record)}
         />

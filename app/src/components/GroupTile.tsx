@@ -5,7 +5,7 @@ import type { ListEntryRecord } from "../data/listsDb";
 import { hasUnverifiedPrinting } from "../data/printings";
 import { tileTypeClass } from "../data/tileTypeClass";
 import { StackIcon } from "./ActionIcons";
-import { GroupSatisfactionBadge } from "./OwnedBadge";
+import { OwnedBadge } from "./OwnedBadge";
 import { TileLayout } from "./TileLayout";
 
 const STACK_LABEL = "A group: any one of its entries will do";
@@ -53,7 +53,7 @@ export function GroupTile({
         imageUrls={getPrintingImageUrls(foundPrintings)}
         title={title}
         hasUnverifiedPrinting={hasUnverifiedPrinting(foundPrintings.map(({ printing }) => printing))}
-        ownedBadge={<GroupSatisfactionBadge satisfaction={satisfaction} />}
+        ownedBadge={<OwnedBadge satisfaction={satisfaction} />}
         stackBadge={<GroupStackBadge />}
       >
         <div className="tile-meta">

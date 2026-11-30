@@ -41,15 +41,6 @@ export interface ListsState extends MemoryStoreState {
   liveGroupsByList: ReadonlyMap<string, readonly EntryGroup[]>;
 }
 
-// One edition of one printing, as held by the Owned list and by every other list. 
-export interface EntryOwnership {
-  // The quantity on the Owned list.
-  ownedQuantity: number;
-  // How many lists other than Owned hold the edition. Each of them holds at most 1 of it, so this is also how many
-  // copies those lists hold between them.
-  nonOwnedListCount: number;
-}
-
 function makeState(
   status: ListsState["status"],
   error: string | null,
@@ -140,21 +131,6 @@ export function getEntryQuantity(
 export function getEntryCopies(listsState: ListsState, printingId: string, edition: Edition): ConditionCounts {
   const entry = findEntry(listsState, OWNED_LIST_ID, printingId, edition);
   return entry === undefined ? makeEmptyConditionCounts() : getOwnedCopiesOrThrow(entry);
-}
-
-// How many lists other than Owned hold this edition of this printing. There is at most one entry per list, printing and
-// edition, so counting the entries counts the lists.
-export function getNonOwnedListCount(listsState: ListsState, printingId: string, edition: Edition): number {
-  const entries = getGroup(listsState.byPrinting, printingId);
-  return entries.filter((entry) => entry.edition === edition && entry.listId !== OWNED_LIST_ID).length;
-}
-
-// What the Owned list and the other lists each hold of this edition of this printing, side by side.
-export function getEntryOwnership(listsState: ListsState, printingId: string, edition: Edition): EntryOwnership {
-  return {
-    ownedQuantity: getEntryQuantity(listsState, OWNED_LIST_ID, printingId, edition),
-    nonOwnedListCount: getNonOwnedListCount(listsState, printingId, edition),
-  };
 }
 
 // Every entry on the list (none removed), in no particular order.

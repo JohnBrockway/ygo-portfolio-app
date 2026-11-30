@@ -1,11 +1,11 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { formatConditionCounts, hasCopiesBesidesDefaultCondition } from "../data/conditions";
+import { formatConditionCounts } from "../data/conditions";
+import type { DemandSatisfaction } from "../data/demandSatisfaction";
 import { editionLabel } from "../data/editions";
 import { getRecordName } from "../data/foundPrintings";
 import type { RecordWithFoundPrinting } from "../data/foundPrintings";
 import { removeEntry } from "../data/lists";
-import type { EntryOwnership } from "../data/lists";
 import { getOwnedCopiesOrThrow, OWNED_LIST_ID } from "../data/listsDb";
 import type { ListEntryRecord } from "../data/listsDb";
 import { getVerifiedArtworks } from "../data/printings";
@@ -17,17 +17,17 @@ import { TileButton } from "./TileButton";
 import { TileLink } from "./TileLink";
 
 // One entry of a list: the specific printing and edition as a tile, with a button on its corner that removes the
-// entry from the list. ownership is how much of the entry's printing and edition is owned, for the badge on the tile;
-// it is null where there is no badge. selection is null normally; in select mode it is what picks the entry: the tile
-// is a button that toggles it instead of a link, and there is no button on its corner.
+// entry from the list. satisfaction is how much of what the entry's list wants is covered by what is owned, for the badge
+// on the tile; it is null where there is no badge. selection is null normally; in select mode it is what picks the entry:
+// the tile is a button that toggles it instead of a link, and there is no button on its corner.
 export function ListEntryTile({
   listEntry,
-  ownership,
+  satisfaction,
   changesDisabled,
   selection,
 }: {
   listEntry: RecordWithFoundPrinting<ListEntryRecord>;
-  ownership: EntryOwnership | null;
+  satisfaction: DemandSatisfaction | null;
   changesDisabled: boolean;
   selection: TileSelection | null;
 }) {
@@ -73,7 +73,7 @@ export function ListEntryTile({
         printingId={entry.printingId}
         edition={entry.edition}
         extraTag={quantityTag}
-        ownership={ownership}
+        satisfaction={satisfaction}
         selection={selection}
       />
     );
@@ -87,7 +87,7 @@ export function ListEntryTile({
           card={found.card}
           artworks={artworks}
           hasUnverifiedPrinting={!found.printing.verified}
-          ownership={ownership}
+          satisfaction={satisfaction}
         >
           {meta}
         </TileLink>
@@ -98,7 +98,7 @@ export function ListEntryTile({
           card={found.card}
           artworks={artworks}
           hasUnverifiedPrinting={!found.printing.verified}
-          ownership={ownership}
+          satisfaction={satisfaction}
           selection={selection}
         >
           {meta}
