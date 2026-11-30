@@ -35,11 +35,19 @@ export function ListStandardSelect({ list, disabled }: { list: ListRecord; disab
     </option>
   ));
 
-  return (
-    <label className="list-standard-field" title="Which conditions of copy count toward this list">
-      <select className="select-input" value={currentCondition} disabled={disabled} onChange={handleChange}>
+    return (
+    <div className="list-standard-field">
+      <span>Standard</span>
+      <select
+        className="select-input"
+        aria-label={`Standard of the list "${list.name}"`}
+        title="Which conditions of copy count toward this list"
+        value={currentCondition}
+        disabled={disabled}
+        onChange={handleChange}
+      >
         {optionElements}
       </select>
-    </label>
+    </div>
   );
 }
