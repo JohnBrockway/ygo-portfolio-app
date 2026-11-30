@@ -19,7 +19,7 @@ import type { RecordSaveResult, RemoteRecord } from "./recordConventions";
 import type { Edition } from "./types";
 
 // The database layer for lists. Only lists.ts may call the functions that change data (changeEntryQuantityInDatabase,
-// removeEntryInDatabase, setEntriesGroupsInDatabase, createListInDatabase, renameListInDatabase,
+// removeEntriesInDatabase, setEntriesGroupsInDatabase, createListInDatabase, renameListInDatabase,
 // setListMinimumConditionInDatabase, deleteListInDatabase, clearListsInDatabase): it keeps memory and the other tabs in
 // step with the database, and a direct call would skip that. Reading with loadListsFromDatabase is fine anywhere (e.g.
 // the dev panel). bindersDb.ts is the same layer for binders and is laid out the same way; what both do alike lives in
@@ -342,31 +342,49 @@ export async function changeEntryQuantityInDatabase(
   });
 }
 
-// Removes one entry from its list (on Owned, every copy in every condition), inside a single transaction. The
-// counts go to zero (Owned) or null (every other list), and the entry leaves its group in the same write. An
-// entry that isn't on the list is skipped quietly because a stale screen can ask for it. Lists that don't
-// exist or are deleted throw. Resolves with the entry as saved, or null if nothing needed saving.
-export async function removeEntryInDatabase(
+// Removes entries from one list (on Owned, every copy in every condition), inside a single transaction, so removing
+// several entries (such as all the members of a group) is all or nothing. The counts go to zero (Owned) or null (every
+// other list), and each entry leaves its group in the same write. Only the key of each entry is used (its list, card,
+// printing and edition): the database is read for the rest. An entry of another list or one that appears more than once
+// is a mistake in the caller and throws, as do lists that don't exist or are deleted. An entry that isn't on the list
+// any more is skipped quietly, because a stale screen can ask for it (another tab already removed it). Resolves with
+// the entries as saved, empty if nothing needed saving.
+export async function removeEntriesInDatabase(
   listId: string,
-  cardId: string,
-  printingId: string,
-  edition: Edition,
-): Promise<ListEntryRecord | null> {
+  entries: readonly ListEntryRecord[],
+): Promise<ListEntryRecord[]> {
+  const requestedKeys = new Set<string>();
+  for (const entry of entries) {
+    const key = getEntryKey(entry);
+    if (entry.listId !== listId) {
+      throw new Error(`Entry ${key} is not on list "${listId}"`);
+    }
+    if (requestedKeys.has(key)) {
+      throw new Error(`Entry ${key} was given to be removed more than once`);
+    }
+    requestedKeys.add(key);
+  }
+
   const connection = await getListsConnection();
   return connection.runTransaction([LISTS_STORE, ENTRIES_STORE], "readwrite", async (tx) => {
     await getLiveListOrThrow(tx.objectStore(LISTS_STORE), listId);
 
     const store = tx.objectStore(ENTRIES_STORE);
-    const existing: ListEntryRecord | undefined = await requestToPromise(
-      store.get([listId, cardId, printingId, edition]),
+    const existingEntries: (ListEntryRecord | undefined)[] = await Promise.all(
+      entries.map((entry) => requestToPromise(store.get([listId, entry.cardId, entry.printingId, entry.edition]))),
     );
-    if (existing === undefined || existing.quantity <= 0) {
-      return null;
+
+    const now = Date.now();
+    const removedEntries: ListEntryRecord[] = [];
+    for (const existing of existingEntries) {
+      if (existing === undefined || existing.quantity <= 0) {
+        continue;
+      }
+      removedEntries.push(changedRecord(existing, getRemovedEntryChanges(listId), now));
     }
 
-    const entry = changedRecord(existing, getRemovedEntryChanges(listId), Date.now());
-    await requestToPromise(store.put(entry));
-    return entry;
+    await putAll(store, removedEntries);
+    return removedEntries;
   });
 }
 

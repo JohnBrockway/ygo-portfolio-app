@@ -210,8 +210,9 @@ function toggledSet(set: ReadonlySet<string>, value: string): Set<string> {
 
 // The entries of a list as tiles, under a filter bar and, where it applies, a toolbar with the ownership toggle, the
 // button that collapses rarities and the button that opens or folds up every group (both work on the whole list, not
-// only on what the filters show), and a floating button that starts select mode (while in select mode the selection
-// bar is shown instead, with its own button to leave it). A group is one tile that opens, in place, into a container around the tiles of its members. In select mode every
+// only on what the filters show), and a floating button that starts select mode (on every list, Owned included: select
+// mode is where entries are grouped and removed; while in it the selection bar is shown instead, with its own button to
+// leave it). A group is one tile that opens, in place, into a container around the tiles of its members. In select mode every
 // group is open and can't be folded up, so what is picked is always picked in containers and member tiles; when select
 // mode ends, all groups are folded up again. The filter text, the toggle, which groups are open and the selection are
 // plain state of this component (not in the address bar); the caller keys this component by list so they start out
@@ -324,7 +325,6 @@ function ListContents({
         <ListEntryTile
           listEntry={tileEntry.tile}
           satisfaction={tileEntry.satisfaction}
-          changesDisabled={changesDisabled}
           selection={getEntrySelection(tileEntry.tile.record)}
         />
       </li>
@@ -440,7 +440,7 @@ function ListContents({
 
   // In select mode the selection bar is what leaves it, so the button is only there outside it.
   let selectButton: ReactNode = null;
-  if (!isOwnedList && !selectMode) {
+  if (!selectMode) {
     selectButton = <SelectButton onClick={() => setSelectMode(true)} />;
   }
 
@@ -449,6 +449,7 @@ function ListContents({
     selectionBar = (
       <ListSelectionBar
         listId={listId}
+        tiles={tiles}
         selection={getListSelection(displayItems, selectedEntryKeys, selectedGroupIds)}
         changesDisabled={changesDisabled}
         onSaved={clearSelection}

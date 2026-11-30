@@ -37,7 +37,6 @@ export function ListStandardSelect({ list, disabled }: { list: ListRecord; disab
 
     return (
     <div className="list-standard-field">
-      <span>Standard</span>
       <select
         className="select-input"
         aria-label={`Standard of the list "${list.name}"`}

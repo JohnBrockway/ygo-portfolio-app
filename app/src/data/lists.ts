@@ -13,7 +13,7 @@ import {
   getOwnedCopiesOrThrow,
   loadListsFromDatabase,
   OWNED_LIST_ID,
-  removeEntryInDatabase,
+  removeEntriesInDatabase,
   renameListInDatabase,
   setEntriesGroupsInDatabase,
   setListMinimumConditionInDatabase,
@@ -68,7 +68,7 @@ async function loadListsState(): Promise<ListsState> {
 }
 
 // Components should only ever read through useLiveLists (and useLiveListsDirtyCount, for how many records still have to
-// be synced), change entries through changeEntryQuantity, removeEntry and setEntriesGroups, and change lists through
+// be synced), change entries through changeEntryQuantity, removeEntries and setEntriesGroups, and change lists through
 // createList, renameList, setListMinimumCondition, and deleteList.
 const listsStore = createMemoryStore<ListsState>({
   name: "lists",
@@ -175,7 +175,7 @@ function applyList(list: ListRecord): void {
   listsStore.setState(makeState(state.status, state.error, activeLists, activeEntries));
 }
 
-// Changes how many of this printing's edition are on the list (0 removes it, but see removeEntry for taking an Owned
+// Changes how many of this printing's edition are on the list (0 removes it, but see removeEntries for taking an Owned
 // entry off in every condition at once). `cardId` is the card the printing belongs to (it has to be the right one, see
 // ListEntryRecord). `condition` is the condition whose copies change: required on Owned, and null on every other list
 // (the wrong one throws). `change` gets the quantity the database has right now (of that condition, on Owned) and
@@ -202,14 +202,16 @@ export function changeEntryQuantity(
   });
 }
 
-// Takes this printing's edition off the list entirely: on Owned, every copy in every condition at once. `cardId` is the
-// card the printing belongs to (it has to be the right one, see ListEntryRecord). The entry leaves memory once the
-// removal has been saved. "saved" also covers the entry already being off the list, in which case nothing is written.
-export function removeEntry(listId: string, cardId: string, printingId: string, edition: Edition): Promise<SaveResult> {
-  return listsStore.enqueueChange("Couldn't remove list entry", async () => {
-    const entry = await removeEntryInDatabase(listId, cardId, printingId, edition);
-    if (entry !== null) {
-      applyEntries([entry]);
+// Takes entries off the list entirely: on Owned, every copy of each in every condition at once. They are all removed
+// together, so a removal that spans several entries (such as every member of a group) either happens completely or not
+// at all, and a removed entry is out of its group too. Only the key of each entry is used (see ListEntryRecord); an
+// entry can only be given once. The entries leave memory once the removal has been saved. Entries that are already off
+// the list are skipped, and "saved" also covers all of them being off it, in which case nothing is written.
+export function removeEntries(listId: string, entries: readonly ListEntryRecord[]): Promise<SaveResult> {
+  return listsStore.enqueueChange("Couldn't remove list entries", async () => {
+    const removedEntries = await removeEntriesInDatabase(listId, entries);
+    if (removedEntries.length > 0) {
+      applyEntries(removedEntries);
       listsStore.notifyOtherTabs();
     }
     return SAVED_WITHOUT_RECORD;

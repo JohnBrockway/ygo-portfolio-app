@@ -1,9 +1,13 @@
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { pickGroupIdForEntries } from "../data/entryGroups";
 import type { EntryGroup } from "../data/entryGroups";
+import type { RecordWithFoundPrinting } from "../data/foundPrintings";
 import { formatCount } from "../data/formatCount";
 import { setEntriesGroups } from "../data/lists";
+import { getEntryKey, OWNED_LIST_ID } from "../data/listsDb";
 import type { GroupAssignment, ListEntryRecord } from "../data/listsDb";
+import { RemoveEntriesDialog } from "./RemoveEntriesDialog";
 
 export interface ListSelection {
   // Selected entries that are not in a live group.
@@ -59,7 +63,7 @@ function getGroupAction({ plainEntries, memberEntries, groups }: ListSelection):
   } else if (memberEntries.length > 0) {
     hint = "Entries inside a group can only be taken out of it one by one.";
   } else if (plainEntries.length === 0 && groups.length === 0) {
-    hint = "Select entries to group them, or a group to change it.";
+    hint = "Select entries to group or remove them, or a group to change it.";
   } else {
     hint = "Select another entry to group it with, or a group to add it to.";
   }
@@ -78,29 +82,53 @@ function describeSelection({ plainEntries, memberEntries, groups }: ListSelectio
   return parts.length === 0 ? "Nothing selected" : `${parts.join(" and ")} selected`;
 }
 
-// The bar that says what is selected on a list page and offers the change that selection allows (group, add to group,
-// ungroup, or remove from group), and the button that leaves select mode. It is only there in select mode, and sticks to
-// the top of the screen so it stays in reach in a long list. onSaved is called after a change has been saved, for the
-// caller to let go of what was selected.
+// Every entry the selection removes, each once: the selected entries, and all members of the selected groups (a group
+// is removed by removing its members). A member can be selected on its own as well as through its group.
+function getEntriesToRemove({ plainEntries, memberEntries, groups }: ListSelection): ListEntryRecord[] {
+  const entriesByKey = new Map<string, ListEntryRecord>();
+  for (const entry of [...plainEntries, ...memberEntries, ...groups.flatMap((group) => group.members)]) {
+    entriesByKey.set(getEntryKey(entry), entry);
+  }
+  return [...entriesByKey.values()];
+}
+
+// The bar that says what is selected on a list page and offers the changes that selection allows: the one group change
+// (group, add to group, ungroup, or remove from group; not on Owned, which has no groups) and removing everything selected
+// from the list (a selected group is removed with all its members, after RemoveEntriesDialog has listed them and the user
+// has confirmed), and the button that leaves select mode. It is only there in select mode, and sticks to the top of the
+// screen so it stays in reach in a long list. tiles is every entry of the list with its printing from the master data,
+// for the dialog to name what it lists. onSaved is called after a change has been saved, for the caller to let go of
+// what was selected.
 export function ListSelectionBar({
   listId,
+  tiles,
   selection,
   changesDisabled,
   onSaved,
   onExitSelectMode,
 }: {
   listId: string;
+  tiles: readonly RecordWithFoundPrinting<ListEntryRecord>[];
   selection: ListSelection;
   changesDisabled: boolean;
   onSaved: () => void;
   onExitSelectMode: () => void;
 }) {
   const [saving, setSaving] = useState(false);
+  // What the removal dialog is showing, or null while it is closed. Kept from the moment it opens, so that letting go of
+  // the selection once the removal is saved doesn't change what the dialog shows while it closes.
+  const [removal, setRemoval] = useState<{
+    tiles: RecordWithFoundPrinting<ListEntryRecord>[];
+    groupCount: number;
+  } | null>(null);
 
+  // Groups only exist on the other lists (see setEntriesGroupsInDatabase), so Owned has no group change to offer.
+  const canGroup = listId !== OWNED_LIST_ID;
   const action = getGroupAction(selection);
   const { assignments } = action;
+  const entriesToRemove = getEntriesToRemove(selection);
 
-  async function handleAction() {
+  async function handleGroupAction() {
     if (assignments === null) {
       return;
     }
@@ -113,25 +141,75 @@ export function ListSelectionBar({
     }
   }
 
+  // Nothing is removed here: the dialog lists the entries (in the order of the list) and removes them when confirmed.
+  function handleOpenRemoveDialog() {
+    const keysToRemove = new Set(entriesToRemove.map(getEntryKey));
+    const tilesToRemove = tiles.filter(({ record }) => keysToRemove.has(getEntryKey(record)));
+    if (tilesToRemove.length !== keysToRemove.size) {
+      throw new Error("Some of the selected entries are not among the entries of the list");
+    }
+    setRemoval({ tiles: tilesToRemove, groupCount: selection.groups.length });
+  }
+
+  // What to select next. On Owned only removing is on offer, so the hint is only there while nothing is selected.
+  let hint: string | null = null;
+  if (canGroup) {
+    hint = action.hint;
+  } else if (entriesToRemove.length === 0) {
+    hint = "Select entries to remove them from the list.";
+  }
+
+  let groupButton: ReactNode = null;
+  if (canGroup) {
+    groupButton = (
+      <button
+        className="action-button"
+        type="button"
+        disabled={assignments === null || changesDisabled || saving}
+        onClick={handleGroupAction}
+      >
+        {action.label}
+      </button>
+    );
+  }
+
+  let removeDialog: ReactNode = null;
+  if (removal !== null) {
+    removeDialog = (
+      <RemoveEntriesDialog
+        listId={listId}
+        entries={removal.tiles}
+        groupCount={removal.groupCount}
+        changesDisabled={changesDisabled}
+        onRemoved={onSaved}
+        onClosed={() => setRemoval(null)}
+      />
+    );
+  }
+
   return (
-    <div className="list-selection-bar">
-      <div className="list-selection-info">
-        <div className="list-selection-name">{describeSelection(selection)}</div>
-        {action.hint === null ? null : <div className="muted">{action.hint}</div>}
+    <>
+      <div className="list-selection-bar">
+        <div className="list-selection-info">
+          <div className="list-selection-name">{describeSelection(selection)}</div>
+          {hint === null ? null : <div className="muted">{hint}</div>}
+        </div>
+        <div className="list-selection-actions">
+          {groupButton}
+          <button
+            className="action-button"
+            type="button"
+            disabled={entriesToRemove.length === 0 || changesDisabled || saving}
+            onClick={handleOpenRemoveDialog}
+          >
+            Remove from list
+          </button>
+          <button className="action-button" type="button" onClick={onExitSelectMode}>
+            Done
+          </button>
+        </div>
       </div>
-      <div className="list-selection-actions">
-        <button
-          className="action-button"
-          type="button"
-          disabled={assignments === null || changesDisabled || saving}
-          onClick={handleAction}
-        >
-          {action.label}
-        </button>
-        <button className="action-button" type="button" onClick={onExitSelectMode}>
-          Done
-        </button>
-      </div>
-    </div>
+      {removeDialog}
+    </>
   );
 }

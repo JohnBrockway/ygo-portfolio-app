@@ -1984,7 +1984,7 @@ a {
   margin: 0.5rem 0 1rem;
 }
 
-.collapse-report {
+.collapse-report, .removal-report {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
