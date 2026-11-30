@@ -1683,6 +1683,57 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
+.stepper-value-button {
+  height: 1.75rem;
+  padding: 0 0.25rem;
+  appearance: none;
+  background: none;
+  border: none;
+  border-radius: 0.25rem;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.stepper-value-button:hover {
+  color: var(--accent);
+}
+
+.stepper-value-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.copies-chip {
+  align-self: center;
+  max-width: 100%;
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.copies-chip:hover,
+.copies-chip:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+/* The chip when no copy is besides NM: dashed and muted, so it reads as something to add, not as a count. */
+.copies-chip-add {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.copies-chip-add:hover,
+.copies-chip-add:focus-visible {
+  color: var(--text);
+}
+
 .list-button {
   display: flex;
   align-items: center;
@@ -1800,6 +1851,31 @@ a {
 .one-click-choice[aria-pressed="true"] {
   color: var(--accent);
   border-color: var(--accent);
+}
+
+.copies-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.copies-row {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.copies-row-label {
+  font-weight: 600;
+}
+
+.copies-row .stepper {
+  justify-content: flex-start;
+  gap: 0.75rem;
 }
 
 .account-dialog-button {

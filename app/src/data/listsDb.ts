@@ -19,7 +19,7 @@ import type { RecordSaveResult, RemoteRecord } from "./recordConventions";
 import type { Edition } from "./types";
 
 // The database layer for lists. Only lists.ts may call the functions that change data (changeEntryQuantityInDatabase,
-// removeEntryInDatabase, moveEntryCopyInDatabase, setEntriesGroupsInDatabase, createListInDatabase,
+// removeEntryInDatabase, setEntriesGroupsInDatabase, createListInDatabase,
 // renameListInDatabase, deleteListInDatabase, clearListsInDatabase): it keeps memory and the other tabs in step with
 // the database, and a direct call would skip that. Reading with loadListsFromDatabase is fine anywhere (e.g. the dev
 // panel). bindersDb.ts is the same layer for binders and is laid out the same way; what both do alike lives in
@@ -364,46 +364,6 @@ export async function removeEntryInDatabase(
     }
 
     const entry = changedRecord(existing, getRemovedEntryChanges(listId), Date.now());
-    await requestToPromise(store.put(entry));
-    return entry;
-  });
-}
-
-// Moves one copy of an entry from one condition to another, within the same list, inside a single transaction.
-// Owned only: no other list holds copies in conditions. The entry's quantity stays as it is, since the total number of
-// copies doesn't change, and the entry is marked changed. Asking to move to the condition the copy is already in is a
-// mistake in the caller and throws. An entry that isn't on Owned, or that has no copy in `from`, is skipped quietly
-// because a stale screen can ask for it (another tab already moved or removed the copy). `cardId` must be the card that
-// `printingId` belongs to (see ListEntryRecord). Resolves with the entry as saved, or null if nothing needed saving.
-export async function moveEntryCopyInDatabase(
-  cardId: string,
-  printingId: string,
-  edition: Edition,
-  from: Condition,
-  to: Condition,
-): Promise<ListEntryRecord | null> {
-  if (from === to) {
-    throw new Error(`Can't move a copy from "${from}" to "${to}": it is already there`);
-  }
-
-  const connection = await getListsConnection();
-  return connection.runTransaction([LISTS_STORE, ENTRIES_STORE], "readwrite", async (tx) => {
-    await getLiveListOrThrow(tx.objectStore(LISTS_STORE), OWNED_LIST_ID);
-
-    const store = tx.objectStore(ENTRIES_STORE);
-    const existing: ListEntryRecord | undefined = await requestToPromise(
-      store.get([OWNED_LIST_ID, cardId, printingId, edition]),
-    );
-    if (existing === undefined || existing.quantity <= 0) {
-      return null;
-    }
-    const copies = getOwnedCopiesOrThrow(existing);
-    if (copies[from] <= 0) {
-      return null;
-    }
-
-    const copiesByCondition = { ...copies, [from]: copies[from] - 1, [to]: copies[to] + 1 };
-    const entry = changedRecord(existing, { copiesByCondition }, Date.now());
     await requestToPromise(store.put(entry));
     return entry;
   });

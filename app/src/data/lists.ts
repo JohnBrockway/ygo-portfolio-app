@@ -12,7 +12,6 @@ import {
   getEntryKey,
   getOwnedCopiesOrThrow,
   loadListsFromDatabase,
-  moveEntryCopyInDatabase,
   OWNED_LIST_ID,
   removeEntryInDatabase,
   renameListInDatabase,
@@ -77,8 +76,8 @@ async function loadListsState(): Promise<ListsState> {
 }
 
 // Components should only ever read through useLiveLists (and useLiveListsDirtyCount, for how many records still have to
-// be synced), change entries through changeEntryQuantity, removeEntry, moveEntryCopy and setEntriesGroups, and change
-// lists through createList, renameList, and deleteList.
+// be synced), change entries through changeEntryQuantity, removeEntry and setEntriesGroups, and change lists through
+// createList, renameList, and deleteList.
 const listsStore = createMemoryStore<ListsState>({
   name: "lists",
   initialState: makeState("loading", null, [], []),
@@ -232,27 +231,6 @@ export function changeEntryQuantity(
 export function removeEntry(listId: string, cardId: string, printingId: string, edition: Edition): Promise<SaveResult> {
   return listsStore.enqueueChange("Couldn't remove list entry", async () => {
     const entry = await removeEntryInDatabase(listId, cardId, printingId, edition);
-    if (entry !== null) {
-      applyEntries([entry]);
-      listsStore.notifyOtherTabs();
-    }
-    return SAVED_WITHOUT_RECORD;
-  });
-}
-
-// Moves one copy of this edition of this printing on the Owned list from one condition to another (`from` and `to` must
-// differ, or it throws). The total number of copies stays the same. `cardId` is the card the printing belongs to (it has
-// to be the right one, see ListEntryRecord). The move shows up once it has been saved. "saved" also covers the entry or
-// its copy in `from` already being gone, in which case nothing is written.
-export function moveEntryCopy(
-  cardId: string,
-  printingId: string,
-  edition: Edition,
-  from: Condition,
-  to: Condition,
-): Promise<SaveResult> {
-  return listsStore.enqueueChange("Couldn't change copy condition", async () => {
-    const entry = await moveEntryCopyInDatabase(cardId, printingId, edition, from, to);
     if (entry !== null) {
       applyEntries([entry]);
       listsStore.notifyOtherTabs();

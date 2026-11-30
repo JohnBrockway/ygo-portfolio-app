@@ -1,11 +1,12 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { formatConditionCounts, hasCopiesBesidesDefaultCondition } from "../data/conditions";
 import { editionLabel } from "../data/editions";
 import { getRecordName } from "../data/foundPrintings";
 import type { RecordWithFoundPrinting } from "../data/foundPrintings";
 import { removeEntry } from "../data/lists";
 import type { EntryOwnership } from "../data/lists";
-import { OWNED_LIST_ID } from "../data/listsDb";
+import { getOwnedCopiesOrThrow, OWNED_LIST_ID } from "../data/listsDb";
 import type { ListEntryRecord } from "../data/listsDb";
 import { getVerifiedArtworks } from "../data/printings";
 import type { TileSelection } from "../data/tileSelection";
@@ -35,7 +36,19 @@ export function ListEntryTile({
 
   const editionText = editionLabel(entry.edition);
   const name = getRecordName(listEntry);
-  const quantityTag = entry.listId === OWNED_LIST_ID ? <span className="tag">×{entry.quantity}</span> : null;
+
+  // On Owned: the total, and by condition too when any copy is not NM, like "×3 (2 NM · 1 LP)".
+  let quantityTag: ReactNode = null;
+  if (entry.listId === OWNED_LIST_ID) {
+    const copies = getOwnedCopiesOrThrow(entry);
+    const breakdown = ` (${formatConditionCounts(copies)})`;
+    quantityTag = (
+      <span className="tag">
+        ×{entry.quantity}
+        {breakdown}
+      </span>
+    );
+  }
 
   async function handleRemove() {
     // More than one copy is only possible on Owned, and removing takes all of them off at once, in every condition.

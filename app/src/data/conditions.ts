@@ -2,6 +2,9 @@
 export const CONDITIONS = ["nm", "lp", "hp"] as const;
 export type Condition = (typeof CONDITIONS)[number];
 
+// How each condition is written on screen.
+export const CONDITION_LABELS: Record<Condition, string> = { nm: "NM", lp: "LP", hp: "HP" };
+
 // How many copies there are in each condition.
 export type ConditionCounts = Record<Condition, number>;
 
@@ -14,4 +17,17 @@ export function makeEmptyConditionCounts(): ConditionCounts {
 
 export function sumConditionCounts(counts: ConditionCounts): number {
   return CONDITIONS.reduce((total, condition) => total + counts[condition], 0);
+}
+
+// Whether any copy is in a condition other than the one copies are added in (DEFAULT_CONDITION).
+export function hasCopiesBesidesDefaultCondition(counts: ConditionCounts): boolean {
+  return counts[DEFAULT_CONDITION] < sumConditionCounts(counts);
+}
+
+// The counts as text for chips and tags, best condition first, conditions without copies left out: "2 NM · 1 LP". It
+// is "" when there are no copies at all.
+export function formatConditionCounts(counts: ConditionCounts): string {
+  return CONDITIONS.filter((condition) => counts[condition] > 0)
+    .map((condition) => `${counts[condition]} ${CONDITION_LABELS[condition]}`)
+    .join(" · ");
 }
