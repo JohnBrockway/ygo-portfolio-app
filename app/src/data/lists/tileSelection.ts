@@ -4,11 +4,3 @@ export interface TileSelection {
   isSelected: boolean;
   onToggle: () => void;
 }
-
-export function selectableTileClass(tileClass: string, selection: TileSelection): string {
-  let className = `${tileClass} tile-selectable`;
-  if (selection.isSelected) {
-    className += " tile-selected";
-  }
-  return className;
-}
