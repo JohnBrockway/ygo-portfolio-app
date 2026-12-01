@@ -35,6 +35,14 @@ export function buildFoundPrintingsOfSetcode(setcode: SetCode, card: Card, set: 
   return setcode.printings.map((printing) => ({ printing, setcode, card, set }));
 }
 
+// Logs that a setcode points at a card or set that isn't in the master data. Whatever builds found printings from the
+// data leaves that setcode's printings out, so they show up as not found.
+export function warnSetcodeMissingCardOrSet(setcode: SetCode): void {
+  console.warn(
+    `Setcode "${setcode.setcode_id}" points at a card or set that isn't in the data; its printings can't be shown`,
+  );
+}
+
 // Every printing in the master data by printing id, with its setcode, card and set. Built once per data load.
 // A setcode whose card or set is missing from the data is left out (and logged), so its printings show up as not found.
 export function buildFoundPrintingsById(data: MasterData): Map<string, FoundPrinting> {
@@ -46,9 +54,7 @@ export function buildFoundPrintingsById(data: MasterData): Map<string, FoundPrin
     const card = cardsById.get(setcode.card_id);
     const set = setsById.get(setcode.set_id);
     if (card === undefined || set === undefined) {
-      console.warn(
-        `Setcode "${setcode.setcode_id}" points at a card or set that isn't in the data; its printings can't be shown on lists or in binders`,
-      );
+      warnSetcodeMissingCardOrSet(setcode);
       continue;
     }
     for (const found of buildFoundPrintingsOfSetcode(setcode, card, set)) {

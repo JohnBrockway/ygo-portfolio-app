@@ -2,11 +2,16 @@ import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { CardTile } from "../components/CardTile";
 import { FilterBar } from "../components/FilterBar";
-import { SetCodeTile } from "../components/SetCodeTile";
+import { PrintingTile } from "../components/PrintingTile";
 import { setNumberCollator, titleCollator } from "../data/util/collators";
 import { getGames } from "../data/definitions/games";
 import { indexBy } from "../data/util/groupingHelpers";
 import { loadMasterData } from "../data/data/masterData";
+import {
+  buildFoundPrintingsOfSetcode,
+  warnSetcodeMissingCardOrSet,
+} from "../data/data/foundPrintings";
+import type { FoundPrinting } from "../data/data/foundPrintings";
 import { getCardIdsWithUnverifiedPrintings } from "../data/printings/printings";
 import { getRegions } from "../data/util/regions";
 import { joinSearchTexts, matchesAllTokensInLowerText, matchesSetNumberAndTitle, splitQuery } from "../data/util/search";
@@ -15,16 +20,18 @@ import { useFilterParams } from "../data/search/useFilterParams";
 import { useLoadOnMount } from "../data/data/useLoadOnMount";
 import { CARD_SEARCH_LABEL } from "../data/search/cardSearchLabel";
 
-// A setcode prepared for searching, with the card it belongs to (needed to show its tile).
+// A setcode prepared for searching, with the card and set it belongs to (needed for the filters, and to build the
+// found printings of its tiles). It always has at least one printing.
 // searchText is the set number and the card title joined (lowercase), numberText is the set number alone.
 type SearchableSetCode = {
   setcode: SetCode;
   card: Card;
+  set: CardSet;
   numberText: string;
   searchText: string;
 };
 
-// Keeps the DOM small; the heading shows the full match count.
+// Keeps the DOM small; the heading shows the full match count. It counts tiles: card tiles plus printing tiles.
 const MAX_RESULTS = 50;
 
 // Callers pass a non-empty token list and cards already sorted by title.
@@ -49,11 +56,12 @@ function findCardMatches(sortedCards: Card[], tokens: string[]): Card[] {
   return prefixMatches.concat(otherMatches);
 }
 
-// Everything the setcode search needs, built once per data load. Synthetic set numbers
-// aren't searchable.
+// Everything the setcode search needs, built once per data load. Synthetic set numbers aren't searchable. A setcode
+// whose card or set is missing from the data (logged), or that has no printings, has no tile to show, so it's left out.
 function buildSearchableSetcodes(
   setcodes: SetCode[],
   cardsById: Map<string, Card>,
+  setsById: Map<string, CardSet>,
 ): SearchableSetCode[] {
   // Build a map so we don't need to re-lowercase every printing after seeing a card once
   const lowerTitlesByCardId = new Map<string, string>();
@@ -64,7 +72,12 @@ function buildSearchableSetcodes(
 
   return sortedSetcodes.flatMap((setcode): SearchableSetCode[] => {
     const card = cardsById.get(setcode.card_id);
-    if (card === undefined) {
+    const set = setsById.get(setcode.set_id);
+    if (card === undefined || set === undefined) {
+      warnSetcodeMissingCardOrSet(setcode);
+      return [];
+    }
+    if (setcode.printings.length === 0) {
       return [];
     }
     let titleText = lowerTitlesByCardId.get(card.card_id);
@@ -73,7 +86,7 @@ function buildSearchableSetcodes(
       lowerTitlesByCardId.set(card.card_id, titleText);
     }
     const numberText = setcode.set_number.toLowerCase();
-    return [{ setcode, card, numberText, searchText: joinSearchTexts(numberText, titleText) }];
+    return [{ setcode, card, set, numberText, searchText: joinSearchTexts(numberText, titleText) }];
   });
 }
 
@@ -86,6 +99,28 @@ function findSetcodeMatches(sortedEntries: SearchableSetCode[], tokens: string[]
     }
   }
   return matches;
+}
+
+// How many printing tiles the setcode matches make in all (one per printing of each setcode).
+function countPrintings(matches: SearchableSetCode[]): number {
+  let count = 0;
+  for (const { setcode } of matches) {
+    count += setcode.printings.length;
+  }
+  return count;
+}
+
+// The found printings of the setcode matches, in order (set number, then the setcode's own printing order), up to
+// the limit. Only as many setcodes as needed are expanded, not every match.
+function buildShownFoundPrintings(matches: SearchableSetCode[], limit: number): FoundPrinting[] {
+  const shown: FoundPrinting[] = [];
+  for (const { setcode, card, set } of matches) {
+    if (shown.length >= limit) {
+      break;
+    }
+    shown.push(...buildFoundPrintingsOfSetcode(setcode, card, set));
+  }
+  return shown.slice(0, limit);
 }
 
 // The regions each card has printings in, across all its setcodes. Built once per data load.
@@ -159,8 +194,8 @@ function CardSearch({ data }: { data: MasterData }) {
 
   // Built once per data load, not per keystroke.
   const searchableSetcodes = useMemo(
-    () => buildSearchableSetcodes(data.setcodes, cardsById),
-    [data, cardsById]
+    () => buildSearchableSetcodes(data.setcodes, cardsById, setsById),
+    [data, cardsById, setsById]
   );
 
   // Regions and games come from the full unfiltered data, so toggling one off never removes its button.
@@ -197,13 +232,12 @@ function CardSearch({ data }: { data: MasterData }) {
       matches = matches.filter(({ card }) => !disabledGames.has(card.game));
     }
     if (disabledRegions.size > 0) {
-      matches = matches.filter(({ setcode }) => {
-        const set = setsById.get(setcode.set_id);
-        return set === undefined || !disabledRegions.has(set.region);
-      });
+      matches = matches.filter(({ set }) => !disabledRegions.has(set.region));
     }
     return matches;
-  }, [searchableSetcodes, tokens, disabledRegions, disabledGames, setsById]);
+  }, [searchableSetcodes, tokens, disabledRegions, disabledGames]);
+
+  const printingMatchCount = useMemo(() => countPrintings(setcodeMatches), [setcodeMatches]);
 
   let results: ReactNode;
   if (games.length > 0 && games.every((game) => disabledGames.has(game))) {
@@ -217,9 +251,9 @@ function CardSearch({ data }: { data: MasterData }) {
     results = <p className="muted">No cards or printings match “{query.trim()}”.</p>;
   } else {
     const shownCards = cardMatches.slice(0, MAX_RESULTS);
-    const shownSetcodes = setcodeMatches.slice(0, MAX_RESULTS - shownCards.length);
+    const shownFoundPrintings = buildShownFoundPrintings(setcodeMatches, MAX_RESULTS - shownCards.length);
     results = (
-      <ResultsSection total={cardMatches.length + setcodeMatches.length}>
+      <ResultsSection total={cardMatches.length + printingMatchCount}>
         <ul className="tile-grid tile-grid-cards">
           {shownCards.map((card) => (
             <li key={`card-${card.card_id}`}>
@@ -230,9 +264,9 @@ function CardSearch({ data }: { data: MasterData }) {
               />
             </li>
           ))}
-          {shownSetcodes.map(({ setcode, card }) => (
-            <li key={`setcode-${setcode.setcode_id}`}>
-              <SetCodeTile card={card} setcode={setcode} />
+          {shownFoundPrintings.map((found) => (
+            <li key={`printing-${found.printing.printing_id}`}>
+              <PrintingTile found={found} />
             </li>
           ))}
         </ul>

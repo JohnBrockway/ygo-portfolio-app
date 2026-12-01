@@ -498,7 +498,6 @@ button.tile-main {
 
 .tile-footer {
   padding: 0rem 0.625rem 0.5rem 0.625rem;
-  border-top: 1px solid var(--border);
 }
 
 .edition-steppers {
