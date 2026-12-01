@@ -496,6 +496,32 @@ button.tile-main {
   text-transform: uppercase;
 }
 
+.tile-footer {
+  padding: 0rem 0.625rem 0.5rem 0.625rem;
+  border-top: 1px solid var(--border);
+}
+
+.edition-steppers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.edition-steppers > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.edition-steppers .stepper {
+  gap: 0.25rem;
+}
+
 /* Card tiles: portrait image area, matching the 360x480 image files (art-only images letterbox inside it). */
 .tile-grid-cards {
   --tile-image-ratio: 3 / 4;
@@ -1339,75 +1365,60 @@ button.tile-main {
 }
 
 .tile-monster {
+  --tile-tag-border: var(--tile-monster-tag-border);
   background: var(--tile-monster-bg);
 }
 
 .tile-spell {
+  --tile-tag-border: var(--tile-spell-tag-border);
   background: var(--tile-spell-bg);
 }
 
 .tile-trap {
+  --tile-tag-border: var(--tile-trap-tag-border);
   background: var(--tile-trap-bg);
 }
 
 .tile-synchro {
+  --tile-tag-border: var(--tile-synchro-tag-border);
   background: var(--tile-synchro-bg);
 }
 
 .tile-ritual {
+  --tile-tag-border: var(--tile-ritual-tag-border);
   background: var(--tile-ritual-bg);
 }
 
 .tile-xyz {
+  --tile-tag-border: var(--tile-xyz-tag-border);
   background: var(--tile-xyz-bg);
 }
 
 .tile-fusion {
+  --tile-tag-border: var(--tile-fusion-tag-border);
   background: var(--tile-fusion-bg);
 }
 
 .tile-link {
+  --tile-tag-border: var(--tile-link-tag-border);
   background: var(--tile-link-bg);
 }
 
 .tile-pendulum {
+  --tile-tag-border: var(--tile-pendulum-tag-border);
   background: var(--tile-pendulum-bg);
 }
 
-.tile-monster .tag {
-  border-color: var(--tile-monster-tag-border);
+/* Tags, and the buttons of the footer's steppers, take the border colour of the tile's tint (the default border is too
+   faint against it). */
+.tile .tag,
+.tile-footer .action-button {
+  border-color: var(--tile-tag-border, var(--border));
 }
 
-.tile-spell .tag {
-  border-color: var(--tile-spell-tag-border);
-}
-
-.tile-trap .tag {
-  border-color: var(--tile-trap-tag-border);
-}
-
-.tile-synchro .tag {
-  border-color: var(--tile-synchro-tag-border);
-}
-
-.tile-ritual .tag {
-  border-color: var(--tile-ritual-tag-border);
-}
-
-.tile-xyz .tag {
-  border-color: var(--tile-xyz-tag-border);
-}
-
-.tile-fusion .tag {
-  border-color: var(--tile-fusion-tag-border);
-}
-
-.tile-link .tag {
-  border-color: var(--tile-link-tag-border);
-}
-
-.tile-pendulum .tag {
-  border-color: var(--tile-pendulum-tag-border);
+.tile-footer .action-button:hover:enabled,
+.tile-footer .action-button:focus-visible {
+  border-color: var(--accent);
 }
 
 /* The image and the badges on it: the frame is what the badges are placed against. */

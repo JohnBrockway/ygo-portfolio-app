@@ -28,6 +28,10 @@ export function ConditionStepper({
   const canChange = canChangeLists(lists);
   const ownedInCondition = getEntryCopies(lists, printingId, edition)[condition];
 
+  function changeCopies(change: number): void {
+    void changeEntryQuantity(OWNED_LIST_ID, cardId, printingId, edition, condition, (current) => current + change);
+  }
+
   return (
     <div className="stepper" role="group" aria-label={groupLabel}>
       <button
@@ -35,9 +39,7 @@ export function ConditionStepper({
         className="action-button"
         aria-label={`Remove one ${copyLabel} copy`}
         disabled={!canChange || ownedInCondition === 0}
-        onClick={() =>
-          void changeEntryQuantity(OWNED_LIST_ID, cardId, printingId, edition, condition, (current) => current - 1)
-        }
+        onClick={() => changeCopies(-1)}
       >
         −
       </button>
@@ -47,9 +49,7 @@ export function ConditionStepper({
         className="action-button"
         aria-label={`Add one ${copyLabel} copy`}
         disabled={!canChange}
-        onClick={() =>
-          void changeEntryQuantity(OWNED_LIST_ID, cardId, printingId, edition, condition, (current) => current + 1)
-        }
+        onClick={() => changeCopies(1)}
       >
         +
       </button>
