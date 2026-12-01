@@ -35,7 +35,7 @@ export function OwnedStepper({
       >
         <button
           type="button"
-          className="stepper-value stepper-value-button"
+          className="action-button stepper-value stepper-value-button"
           aria-label={`${owned} owned, ${label}. Show copies by condition`}
           aria-haspopup="dialog"
           onClick={openCopiesDialog}
