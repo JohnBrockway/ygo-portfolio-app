@@ -2,22 +2,26 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import { GoToCardSearchBar } from "../components/GoToCardSearchBar";
-import { SetCodeTile } from "../components/SetCodeTile";
+import { PrintingTile } from "../components/PrintingTile";
 import { setNumberCollator } from "../data/util/collators";
+import {
+  buildFoundPrintingsOfSetcode,
+  warnSetcodeMissingCardOrSet,
+} from "../data/data/foundPrintings";
+import type { FoundPrinting } from "../data/data/foundPrintings";
 import { getAvailableImages } from "../data/printings/images";
 import type { AvailableImage } from "../data/printings/images";
 import { indexBy } from "../data/util/groupingHelpers";
 import { loadMasterData } from "../data/data/masterData";
-import type { MasterData, SetCode } from "../data/definitions/types";
+import type { CardSet, MasterData } from "../data/definitions/types";
 import { useLoadOnMount } from "../data/data/useLoadOnMount";
 
-// A setcode plus the set info we need to sort it.
-type SetCodeWithSetInfo = {
-  setcode: SetCode;
-  releaseDate: string | null;
-  region: string;
-  setTitle: string;
-};
+function getReleaseDateIso(set: CardSet): string | null {
+  if (set.release_date === null) {
+    return null;
+  }
+  return set.release_date.iso;
+}
 
 // Sets with a missing release date sort last instead of breaking the sort.
 function compareReleaseDates(a: string | null, b: string | null): number {
@@ -33,16 +37,18 @@ function compareReleaseDates(a: string | null, b: string | null): number {
   return a.localeCompare(b);
 }
 
-function compareSetCodesWithSetInfo(a: SetCodeWithSetInfo, b: SetCodeWithSetInfo): number {
-  const byDate = compareReleaseDates(a.releaseDate, b.releaseDate);
+// By the set's release date, region and title, then the setcode's set number. Printings of one setcode compare equal,
+// so the (stable) sort keeps them in the setcode's own printing order.
+function compareFoundPrintings(a: FoundPrinting, b: FoundPrinting): number {
+  const byDate = compareReleaseDates(getReleaseDateIso(a.set), getReleaseDateIso(b.set));
   if (byDate !== 0) {
     return byDate;
   }
-  const byRegion = a.region.localeCompare(b.region);
+  const byRegion = a.set.region.localeCompare(b.set.region);
   if (byRegion !== 0) {
     return byRegion;
   }
-  const byTitle = a.setTitle.localeCompare(b.setTitle);
+  const byTitle = a.set.title.localeCompare(b.set.title);
   if (byTitle !== 0) {
     return byTitle;
   }
@@ -100,33 +106,28 @@ function CardPrintings({ data, cardId }: { data: MasterData; cardId: string | un
 
   const setsById = indexBy(data.sets, (set) => set.set_id);
 
-  // Either record can be missing in the data; fall back to ids instead of breaking the page.
-  const setcodes = data.setcodes
+  // A setcode whose set is missing from the data is left out (and logged), because its tiles need the set.
+  const foundPrintings = data.setcodes
     .filter((setcode) => setcode.card_id === card.card_id)
-    .map((setcode): SetCodeWithSetInfo => {
+    .flatMap((setcode): FoundPrinting[] => {
       const set = setsById.get(setcode.set_id);
-      let releaseDate: string | null = null;
-      if (set !== undefined && set.release_date) {
-        releaseDate = set.release_date.iso;
+      if (set === undefined) {
+        warnSetcodeMissingCardOrSet(setcode);
+        return [];
       }
-      return {
-        setcode,
-        releaseDate,
-        region: set === undefined ? "" : set.region,
-        setTitle: set === undefined ? setcode.set_id : set.title,
-      };
+      return buildFoundPrintingsOfSetcode(setcode, card, set);
     })
-    .sort(compareSetCodesWithSetInfo);
+    .sort(compareFoundPrintings);
 
   let list: ReactNode;
-  if (setcodes.length === 0) {
+  if (foundPrintings.length === 0) {
     list = <p className="muted">No printings for this card.</p>;
   } else {
     list = (
       <ul className="tile-grid tile-grid-cards">
-        {setcodes.map(({ setcode }) => (
-          <li key={setcode.setcode_id}>
-            <SetCodeTile card={card} setcode={setcode} />
+        {foundPrintings.map((found) => (
+          <li key={found.printing.printing_id}>
+            <PrintingTile found={found} />
           </li>
         ))}
       </ul>
@@ -157,7 +158,7 @@ export function CardDetailPage() {
     content = <CardPrintings key={cardId} data={data} cardId={cardId} />;
   }
 
-   return (
+  return (
     <>
       <GoToCardSearchBar />
       {content}
