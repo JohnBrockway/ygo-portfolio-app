@@ -1,18 +1,14 @@
 import type { ReactNode } from "react";
 import { useParams } from "react-router-dom";
-import { SetCodeTile } from "../components/SetCodeTile";
+import { PrintingTile } from "../components/PrintingTile";
 import { SetMeta } from "../components/SetMeta";
 import { setNumberCollator } from "../data/util/collators";
 import { indexBy } from "../data/util/groupingHelpers";
+import { buildFoundPrintingsOfSetcode } from "../data/data/foundPrintings";
+import type { FoundPrinting } from "../data/data/foundPrintings";
 import { loadMasterData } from "../data/data/masterData";
-import type { Card, MasterData, SetCode } from "../data/definitions/types";
+import type { MasterData } from "../data/definitions/types";
 import { useLoadOnMount } from "../data/data/useLoadOnMount";
-
-// A setcode of this set with the card it belongs to (needed to show its tile).
-type SetCodeWithCard = {
-  setcode: SetCode;
-  card: Card;
-};
 
 function SetPrintings({ data, setId }: { data: MasterData; setId: string | undefined }) {
   const set = data.sets.find((candidate) => candidate.set_id === setId);
@@ -28,24 +24,24 @@ function SetPrintings({ data, setId }: { data: MasterData; setId: string | undef
   const cardsById = indexBy(data.cards, (card) => card.card_id);
 
   // Synthetic set numbers are never shown, but still keep the tiles in a sensible order.
-  // A tile can't be shown without its card, so a setcode without one is dropped here.
-  const setcodes = data.setcodes
+  // A tile can't be shown without its card, so the printings of a setcode without one are dropped here.
+  const foundPrintings = data.setcodes
     .filter((setcode) => setcode.set_id === set.set_id)
     .sort((a, b) => setNumberCollator.compare(a.set_number, b.set_number))
-    .flatMap((setcode): SetCodeWithCard[] => {
+    .flatMap((setcode): FoundPrinting[] => {
       const card = cardsById.get(setcode.card_id);
-      return card === undefined ? [] : [{ setcode, card }];
+      return card === undefined ? [] : buildFoundPrintingsOfSetcode(setcode, card, set);
     });
 
   let list: ReactNode;
-  if (setcodes.length === 0) {
+  if (foundPrintings.length === 0) {
     list = <p className="muted">No printings in this set.</p>;
   } else {
     list = (
       <ul className="tile-grid tile-grid-cards">
-        {setcodes.map(({ setcode, card }) => (
-          <li key={setcode.setcode_id}>
-            <SetCodeTile card={card} setcode={setcode} />
+        {foundPrintings.map((found) => (
+          <li key={found.printing.printing_id}>
+            <PrintingTile found={found} />
           </li>
         ))}
       </ul>

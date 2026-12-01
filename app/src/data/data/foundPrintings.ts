@@ -29,6 +29,12 @@ export function getRecordName<R extends PrintingEditionKey>(row: RecordWithFound
   return row.found === null ? row.record.printingId : row.found.card.title;
 }
 
+// The found printings of one setcode, in the setcode's own printing order, given its card and set. The one place a
+// { printing, setcode, card, set } object is written.
+export function buildFoundPrintingsOfSetcode(setcode: SetCode, card: Card, set: CardSet): FoundPrinting[] {
+  return setcode.printings.map((printing) => ({ printing, setcode, card, set }));
+}
+
 // Every printing in the master data by printing id, with its setcode, card and set. Built once per data load.
 // A setcode whose card or set is missing from the data is left out (and logged), so its printings show up as not found.
 export function buildFoundPrintingsById(data: MasterData): Map<string, FoundPrinting> {
@@ -45,8 +51,8 @@ export function buildFoundPrintingsById(data: MasterData): Map<string, FoundPrin
       );
       continue;
     }
-    for (const printing of setcode.printings) {
-      foundPrintingsById.set(printing.printing_id, { printing, setcode, card, set });
+    for (const found of buildFoundPrintingsOfSetcode(setcode, card, set)) {
+      foundPrintingsById.set(found.printing.printing_id, found);
     }
   }
   return foundPrintingsById;
