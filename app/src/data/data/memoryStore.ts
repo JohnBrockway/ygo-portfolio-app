@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { NOT_SAVED } from "./recordConventions";
-import type { RecordSaveResult } from "./recordConventions";
+import { NOT_SAVED } from "../indexedDb/recordConventions";
+import type { RecordSaveResult } from "../indexedDb/recordConventions";
 
 // The memory layer that lists.ts and binders.ts share: a copy of a database in memory, so components can read it
 // synchronously, kept in step with the database and with other tabs. What the copy holds (and how a committed change is

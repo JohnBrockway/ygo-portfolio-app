@@ -1,8 +1,8 @@
 import { getPageNumber } from "./binderSpreads";
-import type { BinderCardRecord, BinderRecord, SlotPlacement } from "./bindersDb";
-import { editionLabel } from "./editions";
-import type { RecordWithFoundPrinting } from "./foundPrintings";
-import { printingName } from "./printings";
+import type { BinderCardRecord, BinderRecord, SlotPlacement } from "../indexedDb/bindersDb";
+import { editionLabel } from "../definitions/editions";
+import type { RecordWithFoundPrinting } from "../data/foundPrintings";
+import { printingName } from "../printings/printings";
 
 // Pure helpers for the cards of a binder and where they sit. They only read; changing a card's place is binders.ts.
 

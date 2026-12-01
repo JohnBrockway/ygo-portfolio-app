@@ -1,4 +1,4 @@
-import type { CardSet } from "./types";
+import type { CardSet } from "../definitions/types";
 
 // Every region that appears in the list, in a stable order.
 export function getRegions(sets: CardSet[]): string[] {

@@ -1,5 +1,5 @@
-import { signOutCurrentUser } from "../data/auth";
-import { discardLocalDataAndUseAccount, useLiveSyncStatus } from "../data/sync";
+import { signOutCurrentUser } from "../data/firebase/auth";
+import { discardLocalDataAndUseAccount, useLiveSyncStatus } from "../data/firebase/sync";
 
 // Shown when the lists and binders on this device belong to a different account than the one signed in. Syncing is
 // blocked until the user chooses, because syncing anyway would upload the other account's data into this one. Renders

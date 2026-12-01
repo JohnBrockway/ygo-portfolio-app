@@ -1,10 +1,10 @@
-import { CONDITIONS, makeEmptyConditionCounts, sumConditionCounts, sumConditionCountsAtLeast } from "./conditions";
-import type { Condition, ConditionCounts } from "./conditions";
+import { CONDITIONS, makeEmptyConditionCounts, sumConditionCounts, sumConditionCountsAtLeast } from "../definitions/conditions";
+import type { Condition, ConditionCounts } from "../definitions/conditions";
 import type { EntryGroup } from "./entryGroups";
 import { getListEntries, getListGroups, useLiveLists } from "./lists";
 import type { ListsState } from "./lists";
-import { getEntryKey, getOwnedCopiesOrThrow, OWNED_LIST_ID } from "./listsDb";
-import type { ListEntryRecord } from "./listsDb";
+import { getEntryKey, getOwnedCopiesOrThrow, OWNED_LIST_ID } from "../indexedDb/listsDb";
+import type { ListEntryRecord } from "../indexedDb/listsDb";
 
 // A demand is what one non-Owned list asks for. A plain entry (one that is in no live group) is a demand with one
 // acceptable printing and edition; a group (see entryGroups.ts) is a demand with several, any one of which will

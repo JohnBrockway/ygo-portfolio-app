@@ -4,7 +4,7 @@ import { useParams } from "react-router-dom";
 import { BinderPool } from "../components/BinderPool";
 import { BinderSpreadStepButton } from "../components/BinderSpreadStepButton";
 import { BinderSpreadView } from "../components/BinderSpreadView";
-import { getPlacedCardsOnPage, groupPlacedCardsByPage } from "../data/binderPlacements";
+import { getPlacedCardsOnPage, groupPlacedCardsByPage } from "../data/binders/binderPlacements";
 import {
   addPageToBinder,
   canChangeBinders,
@@ -13,16 +13,16 @@ import {
   placeCardInSlot,
   removeLastPageFromBinder,
   useLiveBinders,
-} from "../data/binders";
-import type { BinderCardRecord, BinderRecord, BinderSaveResult } from "../data/bindersDb";
-import { findSpreadIndex, getBinderSpreads } from "../data/binderSpreads";
-import type { BinderSpread } from "../data/binderSpreads";
-import { formatCount } from "../data/formatCount";
-import { buildFoundPrintingsById, joinRecordsWithMasterData } from "../data/foundPrintings";
-import { loadMasterData } from "../data/masterData";
-import type { MasterData } from "../data/types";
-import { useLiveMediaQuery } from "../data/useLiveMediaQuery";
-import { useLoadOnMount } from "../data/useLoadOnMount";
+} from "../data/binders/binders";
+import type { BinderCardRecord, BinderRecord, BinderSaveResult } from "../data/indexedDb/bindersDb";
+import { findSpreadIndex, getBinderSpreads } from "../data/binders/binderSpreads";
+import type { BinderSpread } from "../data/binders/binderSpreads";
+import { formatCount } from "../data/util/formatCount";
+import { buildFoundPrintingsById, joinRecordsWithMasterData } from "../data/data/foundPrintings";
+import { loadMasterData } from "../data/data/masterData";
+import type { MasterData } from "../data/definitions/types";
+import { useLiveMediaQuery } from "../data/util/useLiveMediaQuery";
+import { useLoadOnMount } from "../data/data/useLoadOnMount";
 
 // From this screen width two pages fit side by side; below it the binder is shown a page at a time.
 const TWO_PAGE_LAYOUT_QUERY = "(min-width: 1000px)";

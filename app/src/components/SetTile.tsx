@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import { setImageUrl } from "../data/images";
-import type { CardSet } from "../data/types";
+import { setImageUrl } from "../data/printings/images";
+import type { CardSet } from "../data/definitions/types";
 import { TileImage } from "./TileImage";
 
 export function SetTile({ set }: { set: CardSet }) {

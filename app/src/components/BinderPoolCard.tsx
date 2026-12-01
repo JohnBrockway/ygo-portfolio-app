@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { describeBinderCard } from "../data/binderPlacements";
-import type { BinderCardWithPrinting } from "../data/binderPlacements";
-import { removeCardFromBinder } from "../data/binders";
+import { describeBinderCard } from "../data/binders/binderPlacements";
+import type { BinderCardWithPrinting } from "../data/binders/binderPlacements";
+import { removeCardFromBinder } from "../data/binders/binders";
 import { BinderCardCompact } from "./BinderCardCompact";
 import { CornerRemoveButton } from "./CornerRemoveButton";
 

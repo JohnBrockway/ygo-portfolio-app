@@ -1,5 +1,5 @@
-import { formatCount } from "../data/formatCount";
-import type { Card } from "../data/types";
+import { formatCount } from "../data/util/formatCount";
+import type { Card } from "../data/definitions/types";
 import { TileLink } from "./TileLink";
 
 // A tile for a card as a whole, linking to the card's page. (SetCodeTile is the tile for one setcode of a card.)

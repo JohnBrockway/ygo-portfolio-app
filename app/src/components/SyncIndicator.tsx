@@ -1,5 +1,5 @@
-import { syncNow, useLiveSyncStatus } from "../data/sync";
-import type { SyncStatus } from "../data/sync";
+import { syncNow, useLiveSyncStatus } from "../data/firebase/sync";
+import type { SyncStatus } from "../data/firebase/sync";
 
 // The statuses that get a button (the others are left out, see SyncIndicator).
 type ButtonStatus = Exclude<SyncStatus, { kind: "loading" } | { kind: "signed-out" } | { kind: "account-mismatch" }>;

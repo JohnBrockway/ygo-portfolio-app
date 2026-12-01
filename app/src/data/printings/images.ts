@@ -1,7 +1,7 @@
-import { DATA_BASE_URL } from "../config";
-import type { FoundPrinting } from "./foundPrintings";
+import { DATA_BASE_URL } from "../../config";
+import type { FoundPrinting } from "../data/foundPrintings";
 import { getVerifiedArtworks } from "./printings";
-import type { Card, CardImage, CardSet, Printing } from "./types";
+import type { Card, CardImage, CardSet, Printing } from "../definitions/types";
 
 const SET_IMAGE_BASE = `${DATA_BASE_URL}/images/sets/`;
 const CARD_IMAGE_BASE = `${DATA_BASE_URL}/images/cards/`;

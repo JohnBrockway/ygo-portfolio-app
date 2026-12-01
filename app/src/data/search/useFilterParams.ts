@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { isGame } from "./games";
+import { isGame } from "../definitions/games";
 
 // The search text, and games & regions switched off live in the address bar
 // (e.g. ?q=dark&hideGame=rush_duel&hideRegion=jp), so that going back from a detail page lands on

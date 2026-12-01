@@ -13,14 +13,14 @@ import {
   removeCardFromBinderInDatabase,
   removeLastPageFromBinderInDatabase,
   renameBinderInDatabase,
-} from "./bindersDb";
-import type { BinderCardRecord, BinderRecord, BinderSaveResult, SlotPlacement } from "./bindersDb";
-import { getGroup, groupBy } from "./recordGroupingHelpers";
-import { canChangeLists, getListEntries, getLists } from "./lists";
-import { canChangeState, createMemoryStore, replaceActiveRecords } from "./memoryStore";
-import type { MemoryStoreState } from "./memoryStore";
-import { compareByOrder, NOT_SAVED, SAVED_WITHOUT_RECORD } from "./recordConventions";
-import type { Edition } from "./types";
+} from "../indexedDb/bindersDb";
+import type { BinderCardRecord, BinderRecord, BinderSaveResult, SlotPlacement } from "../indexedDb/bindersDb";
+import { getGroup, groupBy } from "../util/groupingHelpers";
+import { canChangeLists, getListEntries, getLists } from "../lists/lists";
+import { canChangeState, createMemoryStore, replaceActiveRecords } from "../data/memoryStore";
+import type { MemoryStoreState } from "../data/memoryStore";
+import { compareByOrder, NOT_SAVED, SAVED_WITHOUT_RECORD } from "../indexedDb/recordConventions";
+import type { Edition } from "../definitions/types";
 
 // The memory layer for binders. lists.ts is the same layer for lists and is laid out the same way; what both do alike
 // lives in memoryStore.ts.

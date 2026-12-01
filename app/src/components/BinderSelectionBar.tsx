@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { describeBinderCardPrinting, describePlacement, getBinderCardName } from "../data/binderPlacements";
-import type { BinderCardWithPrinting } from "../data/binderPlacements";
-import { clearCardPlacement } from "../data/binders";
-import type { BinderRecord } from "../data/bindersDb";
+import { describeBinderCardPrinting, describePlacement, getBinderCardName } from "../data/binders/binderPlacements";
+import type { BinderCardWithPrinting } from "../data/binders/binderPlacements";
+import { clearCardPlacement } from "../data/binders/binders";
+import type { BinderRecord } from "../data/indexedDb/bindersDb";
 
 // The bar that says which card is picked up and what can be done with it besides tapping a slot. It is only there while a
 // card is picked up; the rest of the time its place in the pool toolbar is taken by the name filter (see BinderPool).

@@ -4,16 +4,16 @@ import { Link, useParams } from "react-router-dom";
 import { EditionCells } from "../components/EditionCells";
 import { PrintingArt } from "../components/PrintingArt";
 import { PrintingEditor } from "../components/PrintingEditor";
-import { isEditModeOn } from "../data/editMode";
-import { getAvailableImages } from "../data/images";
-import { loadMasterData } from "../data/masterData";
-import { draftKey, updateDrafts, useDrafts, withDraft, withoutDraft } from "../data/overrideDrafts";
-import type { OverrideDraft } from "../data/overrideDrafts";
-import { printingName } from "../data/printings";
-import type { Edition, MasterData } from "../data/types";
-import { useLoadOnMount } from "../data/useLoadOnMount";
-import { createPendingPrinting, getWorkingPrintings } from "../data/workingPrintings";
-import type { WorkingPrinting } from "../data/workingPrintings";
+import { isEditModeOn } from "../data/util/editMode";
+import { getAvailableImages } from "../data/printings/images";
+import { loadMasterData } from "../data/data/masterData";
+import { draftKey, updateDrafts, useDrafts, withDraft, withoutDraft } from "../data/printingOverrides/overrideDrafts";
+import type { OverrideDraft } from "../data/printingOverrides/overrideDrafts";
+import { printingName } from "../data/printings/printings";
+import type { Edition, MasterData } from "../data/definitions/types";
+import { useLoadOnMount } from "../data/data/useLoadOnMount";
+import { createPendingPrinting, getWorkingPrintings } from "../data/data/workingPrintings";
+import type { WorkingPrinting } from "../data/data/workingPrintings";
 
 // The tag on a printing's panel: what edit mode's drafts have done to it, or else whether it is verified.
 function getStatusTagText(printing: WorkingPrinting): string | null {

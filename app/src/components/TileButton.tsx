@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import type { DemandSatisfaction } from "../data/demandSatisfaction";
-import { selectableTileClass } from "../data/tileSelection";
-import type { TileSelection } from "../data/tileSelection";
-import { tileTypeClass } from "../data/tileTypeClass";
-import type { Card } from "../data/types";
+import type { DemandSatisfaction } from "../data/lists/demandSatisfaction";
+import { selectableTileClass } from "../data/lists/tileSelection";
+import type { TileSelection } from "../data/lists/tileSelection";
+import { tileTypeClass } from "../data/util/tileTypeClass";
+import type { Card } from "../data/definitions/types";
 import { TileContent } from "./TileContent";
 
 // A tile that is a button, for picking it in select mode (the counterpart of TileLink): tint, unverified badge, owned

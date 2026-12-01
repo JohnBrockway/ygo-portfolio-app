@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import type { BinderCardWithPrinting } from "../data/binderPlacements";
-import { editionLabel } from "../data/editions";
-import { getPrintingImageUrl } from "../data/images";
-import { printingName } from "../data/printings";
+import type { BinderCardWithPrinting } from "../data/binders/binderPlacements";
+import { editionLabel } from "../data/definitions/editions";
+import { getPrintingImageUrl } from "../data/printings/images";
+import { printingName } from "../data/printings/printings";
 
 // A binder card in little room: the image of its printing, with a caption over the bottom of it that names the card and
 // gives its set number. Not a button or a link; the caller puts it in one (a binder slot, a card pool card). It fills

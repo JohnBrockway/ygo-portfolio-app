@@ -1,8 +1,8 @@
-import { makeEmptyConditionCounts } from "./conditions";
-import type { Condition, ConditionCounts } from "./conditions";
+import { makeEmptyConditionCounts } from "../definitions/conditions";
+import type { Condition, ConditionCounts } from "../definitions/conditions";
 import { findLiveGroups } from "./entryGroups";
 import type { EntryGroup } from "./entryGroups";
-import { getGroup, groupBy } from "./recordGroupingHelpers";
+import { getGroup, groupBy } from "../util/groupingHelpers";
 import {
   changeEntryQuantityInDatabase,
   clearListsInDatabase,
@@ -17,12 +17,12 @@ import {
   renameListInDatabase,
   setEntriesGroupsInDatabase,
   setListMinimumConditionInDatabase,
-} from "./listsDb";
-import type { GroupAssignment, ListEntryRecord, ListRecord, SaveResult } from "./listsDb";
-import { canChangeState, createMemoryStore, replaceActiveRecords } from "./memoryStore";
-import type { MemoryStoreState } from "./memoryStore";
-import { compareByOrder, SAVED_WITHOUT_RECORD } from "./recordConventions";
-import type { Edition } from "./types";
+} from "../indexedDb/listsDb";
+import type { GroupAssignment, ListEntryRecord, ListRecord, SaveResult } from "../indexedDb/listsDb";
+import { canChangeState, createMemoryStore, replaceActiveRecords } from "../data/memoryStore";
+import type { MemoryStoreState } from "../data/memoryStore";
+import { compareByOrder, SAVED_WITHOUT_RECORD } from "../indexedDb/recordConventions";
+import type { Edition } from "../definitions/types";
 
 // The memory layer for lists. binders.ts is the same layer for binders and is laid out the same way; what both do alike
 // lives in memoryStore.ts.

@@ -7,25 +7,25 @@ import {
   notifyOtherTabsOfBinders,
   refreshBinders,
   useLiveBindersDirtyCount,
-} from "./binders";
+} from "../binders/binders";
 import {
   applyRemoteBindersDataToDatabase,
   loadDirtyBindersDataFromDatabase,
   markBindersDataSyncedInDatabase,
-} from "./bindersDb";
-import type { BinderCardRecord, BinderRecord } from "./bindersDb";
-import { clearLists, notifyOtherTabsOfLists, refreshLists, useLiveListsDirtyCount } from "./lists";
+} from "../indexedDb/bindersDb";
+import type { BinderCardRecord, BinderRecord } from "../indexedDb/bindersDb";
+import { clearLists, notifyOtherTabsOfLists, refreshLists, useLiveListsDirtyCount } from "../lists/lists";
 import {
   applyRemoteListsDataToDatabase,
   loadDirtyListsDataFromDatabase,
   markListsDataSyncedInDatabase,
-} from "./listsDb";
-import type { ListEntryRecord, ListRecord } from "./listsDb";
-import type { RemoteRecord, TrackedRecord } from "./recordConventions";
+} from "../indexedDb/listsDb";
+import type { ListEntryRecord, ListRecord } from "../indexedDb/listsDb";
+import type { RemoteRecord, TrackedRecord } from "../indexedDb/recordConventions";
 import { pullDocs, pushDocs, RemoteTimeoutError } from "./remoteStore";
 import type { RemoteDoc } from "./remoteStore";
-import { changeSyncMetaInDatabase, loadSyncMetaFromDatabase } from "./syncDb";
-import type { SyncCollection } from "./syncDb";
+import { changeSyncMetaInDatabase, loadSyncMetaFromDatabase } from "../indexedDb/syncDb";
+import type { SyncCollection } from "../indexedDb/syncDb";
 
 // The sync layer: decides what to download and upload and when, and keeps the state the sync indicator shows. It is the
 // only caller of the sync-only database functions (mark...SyncedInDatabase and apply...ToDatabase), and the only one

@@ -1,5 +1,5 @@
-import { editionLabel } from "../data/editions";
-import type { Edition } from "../data/types";
+import { editionLabel } from "../data/definitions/editions";
+import type { Edition } from "../data/definitions/types";
 import { AddToListButton } from "./AddToListButton";
 import { OneClickListButton } from "./OneClickListButton";
 import { OwnedStepper } from "./OwnedStepper";

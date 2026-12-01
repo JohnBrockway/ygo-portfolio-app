@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
-import { canChangeLists, changeEntryQuantity, getEntryQuantity, useLiveLists } from "../data/lists";
-import type { ListsState } from "../data/lists";
-import { OWNED_LIST_ID } from "../data/listsDb";
-import type { ListRecord } from "../data/listsDb";
-import { setOneClickListId, useLiveOneClickList } from "../data/oneClickList";
-import type { Edition } from "../data/types";
+import { canChangeLists, changeEntryQuantity, getEntryQuantity, useLiveLists } from "../data/lists/lists";
+import type { ListsState } from "../data/lists/lists";
+import { OWNED_LIST_ID } from "../data/indexedDb/listsDb";
+import type { ListRecord } from "../data/indexedDb/listsDb";
+import { setOneClickListId, useLiveOneClickList } from "../data/printings/oneClickList";
+import type { Edition } from "../data/definitions/types";
 import { OneClickListIcon } from "./OneClickListIcon";
 
 // The lists the dialog offers: every list except Owned, which has its own stepper (it holds copies, not on/off).

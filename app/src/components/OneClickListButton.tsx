@@ -1,7 +1,7 @@
-import { canChangeLists, changeEntryQuantity, getEntryQuantity, useLiveLists } from "../data/lists";
-import { WISHLIST_LIST_ID } from "../data/listsDb";
-import { useLiveOneClickList } from "../data/oneClickList";
-import type { Edition } from "../data/types";
+import { canChangeLists, changeEntryQuantity, getEntryQuantity, useLiveLists } from "../data/lists/lists";
+import { WISHLIST_LIST_ID } from "../data/indexedDb/listsDb";
+import { useLiveOneClickList } from "../data/printings/oneClickList";
+import type { Edition } from "../data/definitions/types";
 import { OneClickListIcon } from "./OneClickListIcon";
 
 // One-click toggle for this printing's edition on the one-click list: Wishlist unless the user picked another list in

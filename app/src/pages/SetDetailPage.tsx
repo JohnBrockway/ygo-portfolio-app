@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import { SetCodeTile } from "../components/SetCodeTile";
 import { SetMeta } from "../components/SetMeta";
-import { setNumberCollator } from "../data/collators";
-import { indexBy } from "../data/recordGroupingHelpers";
-import { loadMasterData } from "../data/masterData";
-import type { Card, MasterData, SetCode } from "../data/types";
-import { useLoadOnMount } from "../data/useLoadOnMount";
+import { setNumberCollator } from "../data/util/collators";
+import { indexBy } from "../data/util/groupingHelpers";
+import { loadMasterData } from "../data/data/masterData";
+import type { Card, MasterData, SetCode } from "../data/definitions/types";
+import { useLoadOnMount } from "../data/data/useLoadOnMount";
 
 // A setcode of this set with the card it belongs to (needed to show its tile).
 type SetCodeWithCard = {

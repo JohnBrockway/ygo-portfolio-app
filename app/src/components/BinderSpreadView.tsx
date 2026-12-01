@@ -1,10 +1,10 @@
 import type { CSSProperties, ReactNode } from "react";
-import { getPlacedCardsOnPage } from "../data/binderPlacements";
-import type { BinderCardWithPrinting, PlacedCardsByPageId } from "../data/binderPlacements";
-import { MIN_PAGE_COUNT } from "../data/bindersDb";
-import type { BinderRecord } from "../data/bindersDb";
-import { getPageNumber } from "../data/binderSpreads";
-import type { BinderSpread } from "../data/binderSpreads";
+import { getPlacedCardsOnPage } from "../data/binders/binderPlacements";
+import type { BinderCardWithPrinting, PlacedCardsByPageId } from "../data/binders/binderPlacements";
+import { MIN_PAGE_COUNT } from "../data/indexedDb/bindersDb";
+import type { BinderRecord } from "../data/indexedDb/bindersDb";
+import { getPageNumber } from "../data/binders/binderSpreads";
+import type { BinderSpread } from "../data/binders/binderSpreads";
 import { PlusIcon } from "./ActionIcons";
 import { BinderPageGrid } from "./BinderPageGrid";
 import { CornerRemoveButton } from "./CornerRemoveButton";

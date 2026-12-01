@@ -1,6 +1,6 @@
-import { getArtworkImageUrl } from "../data/images";
-import type { Card } from "../data/types";
-import type { WorkingPrinting } from "../data/workingPrintings";
+import { getArtworkImageUrl } from "../data/printings/images";
+import type { Card } from "../data/definitions/types";
+import type { WorkingPrinting } from "../data/data/workingPrintings";
 
 // The art a printing shows. Only verified printings have a known artwork.
 // (Edit mode uses PrintingEditor instead.)

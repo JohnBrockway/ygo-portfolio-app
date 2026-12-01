@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
-import { useLiveLists } from "./lists";
-import type { ListsState } from "./lists";
-import { OWNED_LIST_ID, WISHLIST_LIST_ID } from "./listsDb";
-import type { ListRecord } from "./listsDb";
+import { useLiveLists } from "../lists/lists";
+import type { ListsState } from "../lists/lists";
+import { OWNED_LIST_ID, WISHLIST_LIST_ID } from "../indexedDb/listsDb";
+import type { ListRecord } from "../indexedDb/listsDb";
 
 // Which list the one-click button on every edition cell adds to. Only held locally.
 

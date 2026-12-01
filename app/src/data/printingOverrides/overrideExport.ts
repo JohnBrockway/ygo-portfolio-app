@@ -1,9 +1,9 @@
-import { getArtworkImageFile } from "./images";
-import { indexBy } from "./recordGroupingHelpers";
-import { draftKey, withoutDraft } from "./overrideDrafts";
-import type { OverrideDraft, OverrideDrafts } from "./overrideDrafts";
-import { cleanLabel } from "./printings";
-import type { MasterData } from "./types";
+import { getArtworkImageFile } from "../printings/images";
+import { indexBy } from "../util/groupingHelpers";
+import { draftKey, withoutDraft } from "../printingOverrides/overrideDrafts";
+import type { OverrideDraft, OverrideDrafts } from "../printingOverrides/overrideDrafts";
+import { cleanLabel } from "../printings/printings";
+import type { MasterData } from "../definitions/types";
 
 export type OverrideBuild = {
   // Every override the exported file will hold, in the file's order.

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from "react";
-import { CONDITION_LABELS, CONDITIONS } from "../data/conditions";
-import { getEntryCopies, useLiveLists } from "../data/lists";
-import type { Edition } from "../data/types";
+import { CONDITION_LABELS, CONDITIONS } from "../data/definitions/conditions";
+import { getEntryCopies, useLiveLists } from "../data/lists/lists";
+import type { Edition } from "../data/definitions/types";
 import { ConditionStepper } from "./ConditionStepper";
 
 // A modal with one row per condition for the owned copies of this printing's edition, opened by OwnedStepper, each with a

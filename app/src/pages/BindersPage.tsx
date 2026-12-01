@@ -11,9 +11,9 @@ import {
   getBinderCards,
   renameBinder,
   useLiveBinders,
-} from "../data/binders";
-import { MAX_GRID_SIZE, MIN_GRID_SIZE } from "../data/bindersDb";
-import type { BinderCardRecord, BinderRecord } from "../data/bindersDb";
+} from "../data/binders/binders";
+import { MAX_GRID_SIZE, MIN_GRID_SIZE } from "../data/indexedDb/bindersDb";
+import type { BinderCardRecord, BinderRecord } from "../data/indexedDb/bindersDb";
 
 // What the grid boxes of a new binder start with (and go back to after a binder has been created).
 const DEFAULT_COLUMNS_TEXT = "3";

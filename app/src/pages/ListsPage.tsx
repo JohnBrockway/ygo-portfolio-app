@@ -3,7 +3,7 @@ import { ListMeta } from "../components/ListMeta";
 import { ListStandardSelect } from "../components/ListStandardSelect";
 import { NameForm } from "../components/NameForm";
 import { SummaryRow } from "../components/SummaryRow";
-import type { EntryGroup } from "../data/entryGroups";
+import type { EntryGroup } from "../data/lists/entryGroups";
 import {
   canChangeLists,
   createList,
@@ -12,8 +12,8 @@ import {
   getListGroups,
   renameList,
   useLiveLists,
-} from "../data/lists";
-import type { ListEntryRecord, ListRecord } from "../data/listsDb";
+} from "../data/lists/lists";
+import type { ListEntryRecord, ListRecord } from "../data/indexedDb/listsDb";
 
 function ListSummaryRow({
   list,

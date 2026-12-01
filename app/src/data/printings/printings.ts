@@ -1,4 +1,4 @@
-import type { Printing, SetCode } from "./types";
+import type { Printing, SetCode } from "../definitions/types";
 
 // A label as it is shown and saved: with the spaces around it removed, or null if nothing is left.
 // Edit mode keeps labels exactly as typed (so spaces can be typed), so anything that shows or saves a label

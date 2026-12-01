@@ -1,13 +1,13 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { formatConditionCounts } from "../data/conditions";
-import { editionLabel } from "../data/editions";
-import type { RecordWithFoundPrinting } from "../data/foundPrintings";
-import { getRecordName } from "../data/foundPrintings";
-import { formatCount } from "../data/formatCount";
-import { removeEntries } from "../data/lists";
-import { getEntryKey, getOwnedCopiesOrThrow, OWNED_LIST_ID } from "../data/listsDb";
-import type { ListEntryRecord } from "../data/listsDb";
+import { formatConditionCounts } from "../data/definitions/conditions";
+import { editionLabel } from "../data/definitions/editions";
+import type { RecordWithFoundPrinting } from "../data/data/foundPrintings";
+import { getRecordName } from "../data/data/foundPrintings";
+import { formatCount } from "../data/util/formatCount";
+import { removeEntries } from "../data/lists/lists";
+import { getEntryKey, getOwnedCopiesOrThrow, OWNED_LIST_ID } from "../data/indexedDb/listsDb";
+import type { ListEntryRecord } from "../data/indexedDb/listsDb";
 
 // One line of the list for an entry: its card, then set number (where it is shown), edition and rarity. On Owned the
 // copies are there too, like "×3 (2 NM · 1 LP)", since removing takes all of them off. Where the master data doesn't

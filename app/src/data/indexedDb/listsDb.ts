@@ -1,5 +1,5 @@
-import { DEFAULT_CONDITION, makeEmptyConditionCounts, sumConditionCounts } from "./conditions";
-import type { Condition, ConditionCounts } from "./conditions";
+import { DEFAULT_CONDITION, makeEmptyConditionCounts, sumConditionCounts } from "../definitions/conditions";
+import type { Condition, ConditionCounts } from "../definitions/conditions";
 import { createConnectionGetter, putAll, requestToPromise } from "./indexedDb";
 import type { IndexedDbConnection } from "./indexedDb";
 import {
@@ -16,7 +16,7 @@ import {
   markRecordsSynced,
 } from "./recordConventions";
 import type { RecordSaveResult, RemoteRecord } from "./recordConventions";
-import type { Edition } from "./types";
+import type { Edition } from "../definitions/types";
 
 // The database layer for lists. Only lists.ts may call the functions that change data (changeEntryQuantityInDatabase,
 // removeEntriesInDatabase, setEntriesGroupsInDatabase, createListInDatabase, renameListInDatabase,

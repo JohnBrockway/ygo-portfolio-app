@@ -1,6 +1,6 @@
-import { formatCount } from "../data/formatCount";
-import { getVerifiedArtworks, hasUnverifiedPrinting } from "../data/printings";
-import type { Card, SetCode } from "../data/types";
+import { formatCount } from "../data/util/formatCount";
+import { getVerifiedArtworks, hasUnverifiedPrinting } from "../data/printings/printings";
+import type { Card, SetCode } from "../data/definitions/types";
 import { TileLink } from "./TileLink";
 
 // A tile for one setcode of a card (the card as printed in one set), linking directly to its printing page. It shows

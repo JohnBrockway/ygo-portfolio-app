@@ -6,10 +6,10 @@ import {
   DEFAULT_CONDITION,
   formatConditionCounts,
   hasCopiesBesidesDefaultCondition,
-} from "../data/conditions";
-import { getEntryCopies, getEntryQuantity, useLiveLists } from "../data/lists";
-import { OWNED_LIST_ID } from "../data/listsDb";
-import type { Edition } from "../data/types";
+} from "../data/definitions/conditions";
+import { getEntryCopies, getEntryQuantity, useLiveLists } from "../data/lists/lists";
+import { OWNED_LIST_ID } from "../data/indexedDb/listsDb";
+import type { Edition } from "../data/definitions/types";
 import { ConditionStepper } from "./ConditionStepper";
 import { OwnedCopiesDialog } from "./OwnedCopiesDialog";
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { describeBinderCard } from "../data/binderPlacements";
-import type { BinderCardWithPrinting } from "../data/binderPlacements";
+import { describeBinderCard } from "../data/binders/binderPlacements";
+import type { BinderCardWithPrinting } from "../data/binders/binderPlacements";
 import { BinderCardCompact } from "./BinderCardCompact";
 
 // One slot of a binder page: its number while empty, the compact card once a card is placed in it. Always a button; what

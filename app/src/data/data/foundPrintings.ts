@@ -1,6 +1,6 @@
-import { setNumberCollator, titleCollator } from "./collators";
-import { indexBy } from "./recordGroupingHelpers";
-import type { Card, CardSet, Edition, MasterData, Printing, SetCode } from "./types";
+import { setNumberCollator, titleCollator } from "../util/collators";
+import { indexBy } from "../util/groupingHelpers";
+import type { Card, CardSet, Edition, MasterData, Printing, SetCode } from "../definitions/types";
 
 // A printing from the master data, together with the records it belongs to.
 export interface FoundPrinting {

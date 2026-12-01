@@ -11,22 +11,22 @@ import type { ListSelection } from "../components/ListSelectionBar";
 import { isCollectionComplete } from "../components/OwnedBadge";
 import { SearchBar } from "../components/SearchBar";
 import { SelectButton } from "../components/SelectButton";
-import { getDemandSatisfaction, getGroupDemandKey } from "../data/demandSatisfaction";
-import type { DemandSatisfaction } from "../data/demandSatisfaction";
-import { editionLabel } from "../data/editions";
-import type { EntryGroup } from "../data/entryGroups";
-import { buildFoundPrintingsById, getRecordName, joinRecordsWithMasterData } from "../data/foundPrintings";
-import type { RecordWithFoundPrinting } from "../data/foundPrintings";
-import { canChangeLists, getListEntries, getListGroups, useLiveLists } from "../data/lists";
-import type { ListsState } from "../data/lists";
-import { getEntryKey, OWNED_LIST_ID } from "../data/listsDb";
-import type { ListEntryRecord } from "../data/listsDb";
-import { loadMasterData } from "../data/masterData";
-import { printingName } from "../data/printings";
-import { joinSearchTexts, matchesAllTokensInLowerText, splitQuery } from "../data/search";
-import type { TileSelection } from "../data/tileSelection";
-import type { MasterData } from "../data/types";
-import { useLoadOnMount } from "../data/useLoadOnMount";
+import { getDemandSatisfaction, getGroupDemandKey } from "../data/lists/demandSatisfaction";
+import type { DemandSatisfaction } from "../data/lists/demandSatisfaction";
+import { editionLabel } from "../data/definitions/editions";
+import type { EntryGroup } from "../data/lists/entryGroups";
+import { buildFoundPrintingsById, getRecordName, joinRecordsWithMasterData } from "../data/data/foundPrintings";
+import type { RecordWithFoundPrinting } from "../data/data/foundPrintings";
+import { canChangeLists, getListEntries, getListGroups, useLiveLists } from "../data/lists/lists";
+import type { ListsState } from "../data/lists/lists";
+import { getEntryKey, OWNED_LIST_ID } from "../data/indexedDb/listsDb";
+import type { ListEntryRecord } from "../data/indexedDb/listsDb";
+import { loadMasterData } from "../data/data/masterData";
+import { printingName } from "../data/printings/printings";
+import { joinSearchTexts, matchesAllTokensInLowerText, splitQuery } from "../data/util/search";
+import type { TileSelection } from "../data/lists/tileSelection";
+import type { MasterData } from "../data/definitions/types";
+import { useLoadOnMount } from "../data/data/useLoadOnMount";
 
 // A list entry prepared for filtering: the lowercase text the search filter matches against, and its satisfaction looked
 // up once. The tile's badge and the "Unowned" filter both read the satisfaction, so neither repeats the lookup.

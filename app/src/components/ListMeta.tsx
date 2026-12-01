@@ -1,7 +1,7 @@
-import { formatCount } from "../data/formatCount";
-import type { EntryGroup } from "../data/entryGroups";
-import { OWNED_LIST_ID } from "../data/listsDb";
-import type { ListEntryRecord, ListRecord } from "../data/listsDb";
+import { formatCount } from "../data/util/formatCount";
+import type { EntryGroup } from "../data/lists/entryGroups";
+import { OWNED_LIST_ID } from "../data/indexedDb/listsDb";
+import type { ListEntryRecord, ListRecord } from "../data/indexedDb/listsDb";
 
 // How many entries the list's page shows: a live group is one, and so is every entry that is not in one (an entry left
 // alone in its group included, see getListGroups).

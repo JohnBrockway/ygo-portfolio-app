@@ -1,7 +1,7 @@
 import type { ChangeEvent } from "react";
-import type { Condition } from "../data/conditions";
-import { setListMinimumCondition } from "../data/lists";
-import type { ListRecord } from "../data/listsDb";
+import type { Condition } from "../data/definitions/conditions";
+import { setListMinimumCondition } from "../data/lists/lists";
+import type { ListRecord } from "../data/indexedDb/listsDb";
 
 type StandardOption = { condition: Condition; text: string };
 

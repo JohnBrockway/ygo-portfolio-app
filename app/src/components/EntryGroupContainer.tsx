@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { TileSelection } from "../data/tileSelection";
+import type { TileSelection } from "../data/lists/tileSelection";
 
 // A live group on a list page that is open (see GroupTile for it folded up): a bordered container around the tiles of its
 // members, which show that they are one group. The caller puts it in a list item of a tile grid and the tiles in a nested

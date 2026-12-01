@@ -1,5 +1,5 @@
-import { formatCount } from "../data/formatCount";
-import type { CardSet } from "../data/types";
+import { formatCount } from "../data/util/formatCount";
+import type { CardSet } from "../data/definitions/types";
 
 export function SetMeta({ set }: { set: CardSet }) {
   const dateText = set.release_date ? set.release_date.text : "Date unknown";

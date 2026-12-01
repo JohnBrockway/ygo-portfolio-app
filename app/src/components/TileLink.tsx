@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import type { DemandSatisfaction } from "../data/demandSatisfaction";
-import { tileTypeClass } from "../data/tileTypeClass";
-import type { Card } from "../data/types";
+import type { DemandSatisfaction } from "../data/lists/demandSatisfaction";
+import { tileTypeClass } from "../data/util/tileTypeClass";
+import type { Card } from "../data/definitions/types";
 import { TileContent } from "./TileContent";
 import { Link } from "react-router-dom";
 

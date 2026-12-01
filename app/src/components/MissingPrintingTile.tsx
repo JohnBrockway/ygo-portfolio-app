@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import type { DemandSatisfaction } from "../data/demandSatisfaction";
-import { editionLabel } from "../data/editions";
-import { selectableTileClass } from "../data/tileSelection";
-import type { TileSelection } from "../data/tileSelection";
-import type { Edition } from "../data/types";
+import type { DemandSatisfaction } from "../data/lists/demandSatisfaction";
+import { editionLabel } from "../data/definitions/editions";
+import { selectableTileClass } from "../data/lists/tileSelection";
+import type { TileSelection } from "../data/lists/tileSelection";
+import type { Edition } from "../data/definitions/types";
 import { OwnedBadge } from "./OwnedBadge";
 
 // The tile for a printing + edition that the master data doesn't have (for example after the data was rebuilt without

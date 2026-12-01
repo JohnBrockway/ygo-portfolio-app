@@ -1,8 +1,8 @@
-import { getAvailableImages } from "../data/images";
-import { makeDraft } from "../data/overrideDrafts";
-import type { OverrideDraft } from "../data/overrideDrafts";
-import type { Card } from "../data/types";
-import type { WorkingPrinting } from "../data/workingPrintings";
+import { getAvailableImages } from "../data/printings/images";
+import { makeDraft } from "../data/printingOverrides/overrideDrafts";
+import type { OverrideDraft } from "../data/printingOverrides/overrideDrafts";
+import type { Card } from "../data/definitions/types";
+import type { WorkingPrinting } from "../data/data/workingPrintings";
 
 // Edit mode's version of PrintingArt: image picker & label text field.
 // printing is the printing as shown (draft already applied if it has one); its draft_kind describes what level of draft it is.

@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App";
 import { refreshBinders } from "./data/binders";
-import { refreshLists } from "./data/lists";
+import { refreshLists } from "./data/lists/lists";
 
 // Lists and binders are loaded once here, before anything renders; components wait for the status to become "ready".
 void refreshLists();

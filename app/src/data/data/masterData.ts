@@ -1,5 +1,5 @@
-import { DATA_BASE_URL } from "../config";
-import type { Card, CardSet, MasterData, SetCode } from "./types";
+import { DATA_BASE_URL } from "../../config";
+import type { Card, CardSet, MasterData, SetCode } from "../definitions/types";
 
 async function fetchJson<T>(fileName: string): Promise<T> {
   const response = await fetch(`${DATA_BASE_URL}/${fileName}`);

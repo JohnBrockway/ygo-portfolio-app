@@ -1,6 +1,6 @@
-import { draftKey, maybeApplyDraft } from "./overrideDrafts";
-import type { OverrideDraft, OverrideDrafts } from "./overrideDrafts";
-import type { Printing } from "./types";
+import { draftKey, maybeApplyDraft } from "../printingOverrides/overrideDrafts";
+import type { OverrideDraft, OverrideDrafts } from "../printingOverrides/overrideDrafts";
+import type { Printing } from "../definitions/types";
 
 // "none": no draft.
 // "changed": a draft over a printing that is in the master data.

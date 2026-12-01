@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ChangeEvent } from "react";
-import { addListToBinder } from "../data/binders";
-import { canChangeLists, useLiveLists } from "../data/lists";
+import { addListToBinder } from "../data/binders/binders";
+import { canChangeLists, useLiveLists } from "../data/lists/lists";
 
 // A dropdown of the lists and an Add button after it, which adds everything on the chosen list to the binder's pool (cards
 // the binder already has from that list are skipped, see addListToBinder). A dropdown rather than a button per list

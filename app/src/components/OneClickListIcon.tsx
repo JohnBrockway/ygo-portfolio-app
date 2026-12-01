@@ -1,4 +1,4 @@
-import { WISHLIST_LIST_ID } from "../data/listsDb";
+import { WISHLIST_LIST_ID } from "../data/indexedDb/listsDb";
 import { BookmarkIcon, HeartIcon } from "./ActionIcons";
 
 // The icon of a list in its role as the one-click list: the heart for Wishlist, a bookmark for any list of the user's

@@ -1,5 +1,5 @@
-import type { ListEntryRecord } from "./listsDb";
-import { makeRecordId } from "./recordConventions";
+import type { ListEntryRecord } from "../indexedDb/listsDb";
+import { makeRecordId } from "../indexedDb/recordConventions";
 
 // What a group is. Groups are not stored anywhere: the only thing on disk is the groupId of each entry (see
 // ListEntryRecord.groupId), and this file works out the groups from those.

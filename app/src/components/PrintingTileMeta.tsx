@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { editionLabel } from "../data/editions";
-import type { FoundPrinting } from "../data/foundPrintings";
-import { printingName } from "../data/printings";
-import type { Edition } from "../data/types";
+import { editionLabel } from "../data/definitions/editions";
+import type { FoundPrinting } from "../data/data/foundPrintings";
+import { printingName } from "../data/printings/printings";
+import type { Edition } from "../data/definitions/types";
 
 // The meta rows of a tile for one specific printing + edition: set number and region, then which printing and
 // edition. extraTag goes at the end of the second row (ex. on Owned, this is the quantity).

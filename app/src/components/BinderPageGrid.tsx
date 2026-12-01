@@ -1,4 +1,4 @@
-import type { BinderCardWithPrinting, PlacedCardsBySlotIndex } from "../data/binderPlacements";
+import type { BinderCardWithPrinting, PlacedCardsBySlotIndex } from "../data/binders/binderPlacements";
 import { BinderSlot } from "./BinderSlot";
 
 // One page of a binder: a grid of slots, each empty or showing the card placed in it. Slots are numbered from 1, row by

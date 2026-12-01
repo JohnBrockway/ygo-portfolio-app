@@ -1,5 +1,5 @@
-import { GAME_LABELS } from "../data/games";
-import type { Game } from "../data/types";
+import { GAME_LABELS } from "../data/definitions/games";
+import type { Game } from "../data/definitions/types";
 
 type GameTogglesProps = {
   games: Game[];

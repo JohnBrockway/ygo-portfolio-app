@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { refreshBinders, useLiveBinders } from "../data/binders";
-import { refreshLists, useLiveLists } from "../data/lists";
-import { syncNow, useLiveSyncStatus } from "../data/sync";
+import { refreshBinders, useLiveBinders } from "../data/binders/binders";
+import { refreshLists, useLiveLists } from "../data/lists/lists";
+import { syncNow, useLiveSyncStatus } from "../data/firebase/sync";
 import { AccountControl } from "./AccountControl";
 import { AccountGuardBanner } from "./AccountGuardBanner";
 import { ErrorBanner } from "./ErrorBanner";

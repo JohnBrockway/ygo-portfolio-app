@@ -2,12 +2,12 @@ import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { FilterBar } from "../components/FilterBar";
 import { SetTile } from "../components/SetTile";
-import { getSetGames } from "../data/games";
-import { loadSets } from "../data/masterData";
-import { getRegions } from "../data/regions";
-import { matchesAllTokensInLowerText, splitQuery } from "../data/search";
-import { useFilterParams } from "../data/useFilterParams";
-import { useLoadOnMount } from "../data/useLoadOnMount";
+import { getSetGames } from "../data/definitions/games";
+import { loadSets } from "../data/data/masterData";
+import { getRegions } from "../data/util/regions";
+import { matchesAllTokensInLowerText, splitQuery } from "../data/util/search";
+import { useFilterParams } from "../data/search/useFilterParams";
+import { useLoadOnMount } from "../data/data/useLoadOnMount";
 
 export function SetsPage() {
   const { data: sets, error } = useLoadOnMount(loadSets);

@@ -1,4 +1,4 @@
-import type { DemandSatisfaction, SatisfactionLevel } from "../data/demandSatisfaction";
+import type { DemandSatisfaction, SatisfactionLevel } from "../data/lists/demandSatisfaction";
 import { CheckIcon } from "./ActionIcons";
 
 const OWNED_LABEL = "Owned";

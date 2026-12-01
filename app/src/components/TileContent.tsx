@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import type { DemandSatisfaction } from "../data/demandSatisfaction";
-import { getTileImageUrls } from "../data/images";
-import type { Card } from "../data/types";
+import type { DemandSatisfaction } from "../data/lists/demandSatisfaction";
+import { getTileImageUrls } from "../data/printings/images";
+import type { Card } from "../data/definitions/types";
 import { OwnedBadge } from "./OwnedBadge";
 import { TileLayout } from "./TileLayout";
 

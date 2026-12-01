@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import type { Condition } from "../data/conditions";
-import { canChangeLists, changeEntryQuantity, getEntryCopies, useLiveLists } from "../data/lists";
-import { OWNED_LIST_ID } from "../data/listsDb";
-import type { Edition } from "../data/types";
+import type { Condition } from "../data/definitions/conditions";
+import { canChangeLists, changeEntryQuantity, getEntryCopies, useLiveLists } from "../data/lists/lists";
+import { OWNED_LIST_ID } from "../data/indexedDb/listsDb";
+import type { Edition } from "../data/definitions/types";
 
 // A -/+ pair that changes how many copies of this printing's edition are owned in one condition, with `children` (the
 // quantity) between them. The - is disabled when there are no copies in that condition. `groupLabel` names the pair,

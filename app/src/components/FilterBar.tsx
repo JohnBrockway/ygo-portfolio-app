@@ -1,6 +1,6 @@
-import type { Game } from "../data/types";
-import { toggleInSet } from "../data/toggleInSet";
-import type { FilterParams } from "../data/useFilterParams";
+import type { Game } from "../data/definitions/types";
+import { toggleInSet } from "../data/util/toggleInSet";
+import type { FilterParams } from "../data/search/useFilterParams";
 import { GameToggles } from "./GameToggles";
 import { RegionToggles } from "./RegionToggles";
 import { SearchBar } from "./SearchBar";

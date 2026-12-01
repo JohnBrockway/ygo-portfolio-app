@@ -14,7 +14,7 @@ import {
   markRecordsSynced,
 } from "./recordConventions";
 import type { RecordSaveResult, RemoteRecord } from "./recordConventions";
-import type { Edition } from "./types";
+import type { Edition } from "../definitions/types";
 
 // The database layer for binders. Only binders.ts may call the functions that change data (.*InDatabase): it's what keeps
 // memory and the other tabs in step with the database, and a direct call would skip that. Reading with loadBindersFromDatabase is fine
