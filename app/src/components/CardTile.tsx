@@ -1,10 +1,11 @@
 import { formatCount } from "../data/util/formatCount";
+import { getDefaultImageUrl } from "../data/printings/images";
 import type { Card } from "../data/definitions/types";
 import { TileLink } from "./TileLink";
 
-// A tile for a card as a whole, linking to the card's page. (SetCodeTile is the tile for one setcode of a card.)
-// printingCount is how many printings (rarities and so on) the card has across all its setcodes.
-// hasUnverifiedPrinting is whether any of those printings is not verified yet.
+// A tile for a card as a whole, linking to the card's page, with the card's default image. printingCount is how many
+// printings (rarities and so on) the card has across all its setcodes. hasUnverifiedPrinting is whether any of
+// those printings is not verified yet.
 export function CardTile({
   card,
   printingCount,
@@ -18,7 +19,7 @@ export function CardTile({
     <TileLink
       to={`/cards/${card.card_id}`}
       card={card}
-      artworks={[]}
+      imageUrl={getDefaultImageUrl(card)}
       hasUnverifiedPrinting={hasUnverifiedPrinting}
     >
       <div className="tile-meta">

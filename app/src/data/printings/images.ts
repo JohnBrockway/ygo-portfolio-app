@@ -1,6 +1,6 @@
 import { DATA_BASE_URL } from "../../config";
 import type { FoundPrinting } from "../data/foundPrintings";
-import { getVerifiedArtworks } from "./printings";
+import { getVerifiedArtwork } from "./printings";
 import type { Card, CardImage, CardSet, Printing } from "../definitions/types";
 
 const SET_IMAGE_BASE = `${DATA_BASE_URL}/images/sets/`;
@@ -55,30 +55,17 @@ export function getArtworkImageUrl(card: Card, artwork: string): string | null {
   return imageUrl(CARD_IMAGE_BASE, getArtworkImageFile(card, artwork));
 }
 
-// The URLs of the images to show for a card in a tile: all verified artworks that have an image,
-// or the card's default image if there are none. Empty (show the placeholder) if the card has no images at all.
-export function getTileImageUrls(card: Card, artworks: string[]): string[] {
-  const urls: string[] = [];
-  for (const artwork of artworks) {
-    const url = getArtworkImageUrl(card, artwork);
-    if (url !== null) {
-      urls.push(url);
+// The URL of the one image a single printing shows: its verified artwork, if the card has an image for it, otherwise the
+// card's default image. null (show the placeholder) if the card has no images at all.
+export function getPrintingImageUrl(card: Card, printing: Printing): string | null {
+  const artwork = getVerifiedArtwork(printing);
+  if (artwork !== null) {
+    const artworkUrl = getArtworkImageUrl(card, artwork);
+    if (artworkUrl !== null) {
+      return artworkUrl;
     }
   }
-  if (urls.length > 0) {
-    return urls;
-  }
-
-  const defaultUrl = getDefaultImageUrl(card);
-  return defaultUrl === null ? [] : [defaultUrl];
-}
-
-// The URL of the one image a single printing shows: its artwork if it is verified and the card has an image for it,
-// otherwise the card's default image. null (show the placeholder) if the card has no images at all. A printing has one
-// artwork, unlike a set's tile, which stacks the artworks of several (see getTileImageUrls, which this goes through so
-// the rule for which artwork counts stays in one place).
-export function getPrintingImageUrl(card: Card, printing: Printing): string | null {
-  return getTileImageUrls(card, getVerifiedArtworks([printing]))[0] ?? null;
+  return getDefaultImageUrl(card);
 }
 
 // The URLs of the images of several printings (see getPrintingImageUrl), one per printing, in the order of the printings.

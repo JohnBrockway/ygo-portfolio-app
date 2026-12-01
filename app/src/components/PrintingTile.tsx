@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import type { DemandSatisfaction } from "../data/lists/demandSatisfaction";
 import { editionLabel } from "../data/definitions/editions";
 import type { FoundPrinting } from "../data/data/foundPrintings";
-import { getVerifiedArtworks, printingName } from "../data/printings/printings";
+import { getPrintingImageUrl } from "../data/printings/images";
+import { printingName } from "../data/printings/printings";
 import type { TileSelection } from "../data/lists/tileSelection";
 import type { Edition } from "../data/definitions/types";
 import { EditionSteppers } from "./EditionSteppers";
@@ -51,7 +52,7 @@ export function PrintingTile({
     </>
   );
 
-  const artworks = getVerifiedArtworks([printing]);
+  const imageUrl = getPrintingImageUrl(card, printing);
   if (selection === null) {
     let footer: ReactNode = null;
     if (edition === null) {
@@ -61,7 +62,7 @@ export function PrintingTile({
       <TileLink
         to={`/printings/${setcode.setcode_id}`}
         card={card}
-        artworks={artworks}
+        imageUrl={imageUrl}
         hasUnverifiedPrinting={!printing.verified}
         satisfaction={satisfaction}
         footer={footer}
@@ -73,7 +74,7 @@ export function PrintingTile({
   return (
     <TileButton
       card={card}
-      artworks={artworks}
+      imageUrl={imageUrl}
       hasUnverifiedPrinting={!printing.verified}
       satisfaction={satisfaction}
       selection={selection}

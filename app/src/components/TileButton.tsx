@@ -7,19 +7,19 @@ import { TileContent } from "./TileContent";
 import { TileFrame } from "./TileFrame";
 
 // A tile that is a button, for picking it in select mode (the counterpart of TileLink): tint, unverified badge, owned
-// badge (when satisfaction is given), image, and the card's title, with the caller's meta rows under it. The frame is the
-// tinted box, which shows the selection, and the button is inside it (see TileFrame). Tapping the button toggles the
-// selection, and it is pressed while it is selected.
+// badge (when satisfaction is given), image, and the card's title, with the caller's meta rows under it. imageUrl is the
+// image, or null to show the placeholder. The frame is the tinted box, which shows the selection, and the button is inside
+// it (see TileFrame). Tapping the button toggles the selection, and it is pressed while it is selected.
 export function TileButton({
   card,
-  artworks,
+  imageUrl,
   hasUnverifiedPrinting,
   satisfaction = null,
   selection,
   children,
 }: {
   card: Card;
-  artworks: string[];
+  imageUrl: string | null;
   hasUnverifiedPrinting: boolean;
   satisfaction?: DemandSatisfaction | null;
   selection: TileSelection;
@@ -36,7 +36,7 @@ export function TileButton({
       >
         <TileContent
           card={card}
-          artworks={artworks}
+          imageUrl={imageUrl}
           hasUnverifiedPrinting={hasUnverifiedPrinting}
           satisfaction={satisfaction}
         >

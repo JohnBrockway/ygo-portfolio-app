@@ -11,7 +11,7 @@ import { TileLayout } from "./TileLayout";
 
 const STACK_LABEL = "A group: any one of its entries will do";
 
-// The badge on the bottom-left corner of a group's tile, which tells it apart from the tile of a single entry.
+// The badge on the top-right corner of a group's tile, which tells it apart from the tile of a single entry.
 function GroupStackBadge() {
   return (
     <span className="tile-group-badge" role="img" aria-label={STACK_LABEL} title={STACK_LABEL}>
