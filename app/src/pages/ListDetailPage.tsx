@@ -20,6 +20,7 @@ import {
   buildFoundPrintingsById,
   compareRowsByName,
   compareRowsByReleaseDate,
+  compareRowsBySetNumber,
   getRecordName,
   joinRecordsWithMasterData,
 } from "../data/data/foundPrintings";
@@ -52,18 +53,24 @@ interface ListDisplayItem {
   tileEntries: [ListTileEntry, ...ListTileEntry[]];
 }
 
-// How the page orders its entries: "name" by card title, then release date of the set; "date" by release date of the set.
-// See compareRowsByName and compareRowsByReleaseDate for the details.
-type ListSortOrder = "name" | "date";
+// How the page orders its entries.
+type ListSortOrder = "name" | "date" | "number";
 
 const SORT_OPTIONS: readonly { value: ListSortOrder; label: string }[] = [
   { value: "name", label: "Name" },
   { value: "date", label: "Release date" },
+  { value: "number", label: "Set number" },
 ];
+
+const ROW_COMPARATORS: Record<ListSortOrder, typeof compareRowsByName> = {
+  name: compareRowsByName,
+  date: compareRowsByReleaseDate,
+  number: compareRowsBySetNumber,
+};
 
 // The tile entries in the order the page shows them in, whatever order they came in. Returns a new array.
 function sortTileEntries(tileEntries: readonly ListTileEntry[], sortOrder: ListSortOrder): ListTileEntry[] {
-  const compareRows = sortOrder === "name" ? compareRowsByName : compareRowsByReleaseDate;
+  const compareRows = ROW_COMPARATORS[sortOrder];
   return [...tileEntries].sort((a, b) => compareRows(a.tile, b.tile));
 }
 

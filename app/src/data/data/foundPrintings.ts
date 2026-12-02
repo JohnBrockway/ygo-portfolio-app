@@ -99,6 +99,15 @@ function compareFoundByName(a: FoundPrinting, b: FoundPrinting): number {
   return titleCollator.compare(a.card.title, b.card.title) || compareFoundByReleaseOrder(a, b);
 }
 
+// By set number, then card title, then release order (for the same set number in different sets).
+function compareFoundBySetNumber(a: FoundPrinting, b: FoundPrinting): number {
+  return (
+    setNumberCollator.compare(a.setcode.set_number, b.setcode.set_number) ||
+    titleCollator.compare(a.card.title, b.card.title) ||
+    compareFoundByReleaseOrder(a, b)
+  );
+}
+
 // Orders rows by what compareFound says about their printings, then by their keys, so the order is the same whatever
 // order the rows come in. Records the master data doesn't know go last, by key.
 function compareRows<R extends PrintingEditionKey>(
@@ -132,6 +141,14 @@ export function compareRowsByReleaseDate<R extends PrintingEditionKey>(
   b: RecordWithFoundPrinting<R>,
 ): number {
   return compareRows(a, b, compareFoundByReleaseOrder);
+}
+
+// By set number, then card title. Records the master data doesn't know go last.
+export function compareRowsBySetNumber<R extends PrintingEditionKey>(
+  a: RecordWithFoundPrinting<R>,
+  b: RecordWithFoundPrinting<R>,
+): number {
+  return compareRows(a, b, compareFoundBySetNumber);
 }
 
 // Joins records to the master data (by printing id) and sorts them by name (see compareRowsByName). Returns a new
