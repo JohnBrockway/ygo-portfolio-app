@@ -99,6 +99,42 @@ a {
   color: var(--accent);
 }
 
+/* Search (see AppShell and GoToCardSearchBar). On a phone the search bar is a panel just above the bottom bar, hidden
+   until the Search button in the bar opens it. The button is a button, not a link, so undo how a button looks. */
+
+.nav-search-toggle {
+  appearance: none;
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.nav-search-toggle[aria-expanded="true"] {
+  color: var(--accent);
+}
+
+.nav-search {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  z-index: 10;
+  display: none;
+  padding: 0 0.75rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.nav-search-open {
+  display: block;
+}
+
+.nav-search .search-form {
+  margin: 0.75rem 0;
+}
+
 /* The account control (see AccountControl): who is signed in, and the sign in or sign out button. On a phone it is one
    more item at the end of the bottom bar, with just the button (the name is hidden; the email and user id are in the
    tooltip). A failed sign in or sign out is shown just above the bar, since there is no room for it in the bar. */
@@ -187,6 +223,24 @@ a {
     justify-content: flex-start;
     min-height: 0;
     padding: 0.75rem 1.5rem;
+  }
+
+  /* In the sidebar the search bar is always there, under the title, with the same side padding as the links. */
+  .nav-search {
+    position: static;
+    display: block;
+    padding: 0 1.5rem;
+    background: none;
+    border-top: none;
+  }
+
+  .nav-search .search-form {
+    margin: 0 0 0.75rem;
+  }
+
+  .nav-search .action-button,
+  .nav-search-toggle {
+    display: none;
   }
 
   /* In the sidebar the account control sits at the bottom, under the links: the name, then the button, and a failure

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useParams } from "react-router-dom";
-import { GoToCardSearchBar } from "../components/GoToCardSearchBar";
 import { PrintingTile } from "../components/PrintingTile";
 import { setNumberCollator } from "../data/util/collators";
 import {
@@ -158,10 +157,5 @@ export function CardDetailPage() {
     content = <CardPrintings key={cardId} data={data} cardId={cardId} />;
   }
 
-  return (
-    <>
-      <GoToCardSearchBar />
-      {content}
-    </>
-  );
+  return content;
 }
