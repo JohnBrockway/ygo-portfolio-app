@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import type { ChangeEvent, ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import { CollapseRaritiesButton } from "../components/CollapseRaritiesButton";
 import { EntryGroupContainer } from "../components/EntryGroupContainer";
@@ -9,13 +9,20 @@ import { ListMeta } from "../components/ListMeta";
 import { ListSelectionBar } from "../components/ListSelectionBar";
 import type { ListSelection } from "../components/ListSelectionBar";
 import { isCollectionComplete } from "../components/OwnedBadge";
+import { RegionToggles } from "../components/RegionToggles";
 import { SearchBar } from "../components/SearchBar";
 import { SelectButton } from "../components/SelectButton";
 import { getDemandSatisfaction, getGroupDemandKey } from "../data/lists/demandSatisfaction";
 import type { DemandSatisfaction } from "../data/lists/demandSatisfaction";
 import { editionLabel } from "../data/definitions/editions";
 import type { EntryGroup } from "../data/lists/entryGroups";
-import { buildFoundPrintingsById, getRecordName, joinRecordsWithMasterData } from "../data/data/foundPrintings";
+import {
+  buildFoundPrintingsById,
+  compareRowsByName,
+  compareRowsByReleaseDate,
+  getRecordName,
+  joinRecordsWithMasterData,
+} from "../data/data/foundPrintings";
 import type { RecordWithFoundPrinting } from "../data/data/foundPrintings";
 import { canChangeLists, getListEntries, getListGroups, useLiveLists } from "../data/lists/lists";
 import type { ListsState } from "../data/lists/lists";
@@ -23,6 +30,7 @@ import { getEntryKey, OWNED_LIST_ID } from "../data/indexedDb/listsDb";
 import type { ListEntryRecord } from "../data/indexedDb/listsDb";
 import { loadMasterData } from "../data/data/masterData";
 import { printingName } from "../data/printings/printings";
+import { getRegions } from "../data/util/regions";
 import { joinSearchTexts, matchesAllTokensInLowerText, splitQuery } from "../data/util/search";
 import type { TileSelection } from "../data/lists/tileSelection";
 import type { MasterData } from "../data/definitions/types";
@@ -42,6 +50,21 @@ type ListTileEntry = {
 interface ListDisplayItem {
   group: EntryGroup | null;
   tileEntries: [ListTileEntry, ...ListTileEntry[]];
+}
+
+// How the page orders its entries: "name" by card title, then release date of the set; "date" by release date of the set.
+// See compareRowsByName and compareRowsByReleaseDate for the details.
+type ListSortOrder = "name" | "date";
+
+const SORT_OPTIONS: readonly { value: ListSortOrder; label: string }[] = [
+  { value: "name", label: "Name" },
+  { value: "date", label: "Release date" },
+];
+
+// The tile entries in the order the page shows them in, whatever order they came in. Returns a new array.
+function sortTileEntries(tileEntries: readonly ListTileEntry[], sortOrder: ListSortOrder): ListTileEntry[] {
+  const compareRows = sortOrder === "name" ? compareRowsByName : compareRowsByReleaseDate;
+  return [...tileEntries].sort((a, b) => compareRows(a.tile, b.tile));
 }
 
 // What the owned badge on a list entry's tile shows, or null where the tile has no badge. There is no badge on:
@@ -96,7 +119,7 @@ function buildListTileEntries(
   });
 }
 
-// Turns the tile entries (in the order they are shown) into what the page shows: plain entries and live groups. A group
+// Turns the tile entries (in the order they are shown, whichever sort order that is) into what the page shows: plain entries and live groups. A group
 // is placed where its first member is, and has its members in the order they come in. An entry whose group has no other
 // member (a survivor) is not in a live group, so it is a plain entry.
 function buildListDisplayItems(
@@ -208,17 +231,19 @@ function toggledSet(set: ReadonlySet<string>, value: string): Set<string> {
   return toggled;
 }
 
-// The entries of a list as tiles, under a filter bar and, where it applies, a toolbar with the ownership toggle, the
-// button that collapses rarities and the button that opens or folds up every group (both work on the whole list, not
-// only on what the filters show), and a floating button that starts select mode (on every list, Owned included: select
+// The entries of a list as tiles, under a filter bar, the region toggles (which show only where the list has more than
+// one region) and a toolbar with the sort order and, where it applies, the ownership toggle, the button that collapses rarities and the
+// button that opens or folds up every group (both work on the whole list, not only on what the filters show), and a
+// floating button that starts select mode (on every list, Owned included: select
 // mode is where entries are grouped and removed; while in it the selection bar is shown instead, with its own button to
 // leave it). A group is one tile that opens, in place, into a container around the tiles of its members. In select mode every
 // group is open and can't be folded up, so what is picked is always picked in containers and member tiles; when select
-// mode ends, all groups are folded up again. The filter text, the toggle, which groups are open and the selection are
-// plain state of this component (not in the address bar); the caller keys this component by list so they start out
-// cleared again when another list is opened. An entry shows when it passes both filters. A group shows, with all its
-// members, when any of them passes the search, and, with the "Unowned" switch on, unless what is owned covers it
-// completely.
+// mode ends, all groups are folded up again. The filter text, the sort order, the switched-off regions, the toggle,
+// which groups are open and the selection are plain state of this component (not in the address bar); the caller keys
+// this component by list so they start out cleared again when another list is opened. An entry shows when it passes
+// the search and the region filter, and the "Unowned" switch. A group shows, with all its members, when any of them
+// passes the search and the region filter, and, with the "Unowned" switch on, unless what is owned covers it
+// completely. The sort order places a group where its *first* member comes in that order.
 function ListContents({
   listId,
   entries,
@@ -236,6 +261,8 @@ function ListContents({
 }) {
   const [query, setQuery] = useState("");
   const [unownedOnly, setUnownedOnly] = useState(false);
+  const [sortOrder, setSortOrder] = useState<ListSortOrder>("name");
+  const [disabledRegions, setDisabledRegions] = useState<Set<string>>(() => new Set());
   const [selectMode, setSelectMode] = useState(false);
   const [selectedEntryKeys, setSelectedEntryKeys] = useState<ReadonlySet<string>>(() => new Set());
   const [selectedGroupIds, setSelectedGroupIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -256,7 +283,14 @@ function ListContents({
     () => buildListTileEntries(tiles, groups, satisfactions),
     [tiles, groups, satisfactions],
   );
-  const displayItems = useMemo(() => buildListDisplayItems(tileEntries, groups), [tileEntries, groups]);
+  const sortedTileEntries = useMemo(() => sortTileEntries(tileEntries, sortOrder), [tileEntries, sortOrder]);
+  const displayItems = useMemo(() => buildListDisplayItems(sortedTileEntries, groups), [sortedTileEntries, groups]);
+
+  // The regions of every entry on the list (not only the shown ones, so a switched-off region keeps its button).
+  const regions = useMemo(
+    () => getRegions(tiles.flatMap(({ found }) => (found === null ? [] : [found.set]))),
+    [tiles],
+  );
 
   if (tiles.length === 0) {
     return <p className="muted">Nothing on this list yet.</p>;
@@ -269,15 +303,27 @@ function ListContents({
     return matchesAllTokensInLowerText(searchText, tokens);
   }
 
+  function matchesRegion({ tile }: ListTileEntry): boolean {
+    // An entry the master data doesn't know has no region to switch off, so it always shows (and can still be removed).
+    if (tile.found === null || regions.length < 2) {
+      return true;
+    }
+    return !disabledRegions.has(tile.found.set.region);
+  }
+
+  function passesFilters(tileEntry: ListTileEntry): boolean {
+    return matchesSearch(tileEntry) && matchesRegion(tileEntry);
+  }
+
   // Keeps the order the items are already in. "Unowned" hides only the fully owned entries, and the groups that what is
   // owned covers completely, so unowned and partly owned ones stay.
   const visibleItems = displayItems.filter((item) => {
     if (item.group !== null) {
       const covered = getGroupSatisfaction(satisfactions, item.group).level === "complete";
-      return !(unownedOnly && covered) && item.tileEntries.some(matchesSearch);
+      return !(unownedOnly && covered) && item.tileEntries.some(passesFilters);
     }
     const [tileEntry] = item.tileEntries;
-    return !(unownedOnly && tileEntry.allRequiredCopiesOwned) && matchesSearch(tileEntry);
+    return !(unownedOnly && tileEntry.allRequiredCopiesOwned) && passesFilters(tileEntry);
   });
 
   // Every group on the list, whether the filters show it or not.
@@ -329,6 +375,18 @@ function ListContents({
         />
       </li>
     );
+  }
+
+  function handleSortOrderChange(event: ChangeEvent<HTMLSelectElement>) {
+    const option = SORT_OPTIONS.find((candidate) => candidate.value === event.target.value);
+    if (option === undefined) {
+      throw new Error(`Unknown sort order "${event.target.value}"`);
+    }
+    setSortOrder(option.value);
+  }
+
+  function handleToggleRegion(region: string) {
+    setDisabledRegions((current) => toggledSet(current, region));
   }
 
   function handleToggleGroupExpanded(groupId: string) {
@@ -408,35 +466,54 @@ function ListContents({
     );
   }
 
-  let listToolbar: ReactNode = null;
+  // The ownership toggle and the collapse rarities button only exist on the other lists, not on Owned.
+  let ownershipFilter: ReactNode = null;
+  let collapseRaritiesButton: ReactNode = null;
   if (!isOwnedList) {
-    listToolbar = (
-      <div className="list-toolbar">
-        <label
-          className="ownership-filter"
-          title="Unowned hides entries where you already own every wished copy, and groups that what you own covers"
-        >
-          <span>All</span>
-          <input
-            type="checkbox"
-            role="switch"
-            checked={unownedOnly}
-            onChange={(event) => setUnownedOnly(event.target.checked)}
-            aria-label="Hide fully owned entries"
-          />
-          <span>Unowned</span>
-        </label>
-        <CollapseRaritiesButton
-          listId={listId}
-          entries={tiles}
-          groups={groups}
-          changesDisabled={changesDisabled}
-          onReview={handleReviewGroups}
+    ownershipFilter = (
+      <label
+        className="ownership-filter"
+        title="Unowned hides entries where you already own every wished copy, and groups that what you own covers"
+      >
+        <span>All</span>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={unownedOnly}
+          onChange={(event) => setUnownedOnly(event.target.checked)}
+          aria-label="Hide fully owned entries"
         />
-        {toggleAllGroupsButton}
-      </div>
+        <span>Unowned</span>
+      </label>
+    );
+    collapseRaritiesButton = (
+      <CollapseRaritiesButton
+        listId={listId}
+        entries={tiles}
+        groups={groups}
+        changesDisabled={changesDisabled}
+        onReview={handleReviewGroups}
+      />
     );
   }
+
+  const listToolbar = (
+    <div className="list-toolbar">
+      {ownershipFilter}
+      <label className="list-sort">
+        <span>Sort by</span>
+        <select className="select-input" value={sortOrder} onChange={handleSortOrderChange}>
+          {SORT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      {collapseRaritiesButton}
+      {toggleAllGroupsButton}
+    </div>
+  );
 
   // In select mode the selection bar is what leaves it, so the button is only there outside it.
   let selectButton: ReactNode = null;
@@ -461,6 +538,7 @@ function ListContents({
   return (
     <>
       <SearchBar value={query} onChange={setQuery} label="Filter list by name or set number" />
+      <RegionToggles regions={regions} disabledRegions={disabledRegions} onToggle={handleToggleRegion} />
       {listToolbar}
       {selectionBar}
       {results}

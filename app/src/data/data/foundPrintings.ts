@@ -68,8 +68,44 @@ function compareKeys(a: PrintingEditionKey, b: PrintingEditionKey): number {
   return titleCollator.compare(a.printingId, b.printingId) || titleCollator.compare(a.edition, b.edition);
 }
 
-// By card title, then set number. Records the master data doesn't know go last.
-function compareRows<R extends PrintingEditionKey>(a: RecordWithFoundPrinting<R>, b: RecordWithFoundPrinting<R>): number {
+// Params are ISO strings.
+function compareReleaseDates(a: string | null, b: string | null): number {
+  if (a === null || b === null) {
+    if (a !== null) {
+      return -1;
+    }
+    if (b !== null) {
+      return 1;
+    }
+    return 0;
+  }
+  if (a === b) {
+    return 0;
+  }
+  return a < b ? -1 : 1;
+}
+
+// By the release date of the set, then the set itself (so sets released on the same day stay together), then set number.
+function compareFoundByReleaseOrder(a: FoundPrinting, b: FoundPrinting): number {
+  return (
+    compareReleaseDates(a.set.release_date?.iso ?? null, b.set.release_date?.iso ?? null) ||
+    titleCollator.compare(a.set.set_id, b.set.set_id) ||
+    setNumberCollator.compare(a.setcode.set_number, b.setcode.set_number)
+  );
+}
+
+// By card title, then release order, so the printings of one card come out oldest first.
+function compareFoundByName(a: FoundPrinting, b: FoundPrinting): number {
+  return titleCollator.compare(a.card.title, b.card.title) || compareFoundByReleaseOrder(a, b);
+}
+
+// Orders rows by what compareFound says about their printings, then by their keys, so the order is the same whatever
+// order the rows come in. Records the master data doesn't know go last, by key.
+function compareRows<R extends PrintingEditionKey>(
+  a: RecordWithFoundPrinting<R>,
+  b: RecordWithFoundPrinting<R>,
+  compareFound: (a: FoundPrinting, b: FoundPrinting) => number,
+): number {
   if (a.found === null || b.found === null) {
     if (a.found !== null) {
       return -1;
@@ -79,20 +115,32 @@ function compareRows<R extends PrintingEditionKey>(a: RecordWithFoundPrinting<R>
     }
     return compareKeys(a.record, b.record);
   }
-  return (
-    titleCollator.compare(a.found.card.title, b.found.card.title) ||
-    setNumberCollator.compare(a.found.setcode.set_number, b.found.setcode.set_number) ||
-    compareKeys(a.record, b.record)
-  );
+  return compareFound(a.found, b.found) || compareKeys(a.record, b.record);
 }
 
-// Joins records to the master data (by printing id) and sorts them for showing. Returns a new array. Records that
-// compare equal (copies of the same printing + edition) keep the order they were given in.
+// By card title, then release date of the set (then set, then set number). Records the master data doesn't know go last.
+export function compareRowsByName<R extends PrintingEditionKey>(
+  a: RecordWithFoundPrinting<R>,
+  b: RecordWithFoundPrinting<R>,
+): number {
+  return compareRows(a, b, compareFoundByName);
+}
+
+// By release date of the set (then set, then set number). Records the master data doesn't know go last.
+export function compareRowsByReleaseDate<R extends PrintingEditionKey>(
+  a: RecordWithFoundPrinting<R>,
+  b: RecordWithFoundPrinting<R>,
+): number {
+  return compareRows(a, b, compareFoundByReleaseOrder);
+}
+
+// Joins records to the master data (by printing id) and sorts them by name (see compareRowsByName). Returns a new
+// array. Records that compare equal (copies of the same printing + edition) keep the order they were given in.
 export function joinRecordsWithMasterData<R extends PrintingEditionKey>(
   records: readonly R[],
   foundPrintingsById: ReadonlyMap<string, FoundPrinting>,
 ): RecordWithFoundPrinting<R>[] {
   return records
     .map((record): RecordWithFoundPrinting<R> => ({ record, found: foundPrintingsById.get(record.printingId) ?? null }))
-    .sort(compareRows);
+    .sort(compareRowsByName);
 }

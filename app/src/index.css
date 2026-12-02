@@ -2010,6 +2010,17 @@ button.tile-main {
   margin: 0.5rem 0 1rem;
 }
 
+.list-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.list-sort span {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
 .collapse-report, .removal-report {
   display: flex;
   flex-direction: column;
