@@ -4,7 +4,10 @@ import { PrintingTile } from "../components/PrintingTile";
 import { SetMeta } from "../components/SetMeta";
 import { setNumberCollator } from "../data/util/collators";
 import { indexBy } from "../data/util/groupingHelpers";
-import { buildFoundPrintingsOfSetcode } from "../data/data/foundPrintings";
+import {
+  buildFoundPrintingsOfSetcode,
+  warnSetcodeMissingCardOrSet,
+} from "../data/data/foundPrintings";
 import type { FoundPrinting } from "../data/data/foundPrintings";
 import { loadMasterData } from "../data/data/masterData";
 import type { MasterData } from "../data/definitions/types";
@@ -30,7 +33,11 @@ function SetPrintings({ data, setId }: { data: MasterData; setId: string | undef
     .sort((a, b) => setNumberCollator.compare(a.set_number, b.set_number))
     .flatMap((setcode): FoundPrinting[] => {
       const card = cardsById.get(setcode.card_id);
-      return card === undefined ? [] : buildFoundPrintingsOfSetcode(setcode, card, set);
+      if (card === undefined) {
+        warnSetcodeMissingCardOrSet(setcode);
+        return [];
+      }
+      return buildFoundPrintingsOfSetcode(setcode, card, set);
     });
 
   let list: ReactNode;
