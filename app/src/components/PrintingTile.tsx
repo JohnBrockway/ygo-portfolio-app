@@ -11,6 +11,19 @@ import { EditionSteppers } from "./EditionSteppers";
 import { Tile } from "./Tile";
 import { TileLayout } from "./TileLayout";
 
+// The text of the second meta row of a printing's tile: the printing's name, then the edition after it for a record that
+// is of a specific edition (edition is not null). It is shared with GroupTile, which shows it when all of a group's
+// members have the same one.
+export function printingDescription(found: FoundPrinting, edition: Edition | null): string {
+  const { printing, setcode } = found;
+
+  let text = printingName(printing, setcode.printings);
+  if (edition !== null) {
+    text += ` · ${editionLabel(edition)}`;
+  }
+  return text;
+}
+
 // The tile for one specific printing: tint, unverified & owned badges, the printing's image, and the card's title,
 // with two meta rows under it: set number and region, then the printing's name. It links to the printing page, or,
 // in select mode (selection is not null), it is a button that toggles the selection instead. A tile that links and is
@@ -34,11 +47,6 @@ export function PrintingTile({
   selection?: TileSelection | null;
 }) {
   const { printing, setcode, card, set } = found;
-
-  let printingText = printingName(printing, setcode.printings);
-  if (edition !== null) {
-    printingText += ` · ${editionLabel(edition)}`;
-  }
 
   let footer: ReactNode = null;
   if (selection === null && edition === null) {
@@ -64,7 +72,7 @@ export function PrintingTile({
           <span className="tag">{set.region}</span>
         </div>
         <div className="tile-meta">
-          <span className="muted">{printingText}</span>
+          <span className="muted">{printingDescription(found, edition)}</span>
           {extraTag}
         </div>
       </TileLayout>
