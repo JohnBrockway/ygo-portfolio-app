@@ -16,6 +16,14 @@ export function CheckIcon() {
   );
 }
 
+export function ChevronDownIcon() {
+  return (
+    <Icon>
+      <polyline points="6 9 12 15 18 9" />
+    </Icon>
+  );
+}
+
 export function ChevronLeftIcon() {
   return (
     <Icon>
