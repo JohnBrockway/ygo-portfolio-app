@@ -68,6 +68,15 @@ export function getPrintingImageUrl(card: Card, printing: Printing): string | nu
   return getDefaultImageUrl(card);
 }
 
+// The image URLs of a tile that shows one image (see TileLayout): that URL, or none, which shows the placeholder, where
+// the image doesn't exist (null).
+export function toImageUrls(imageUrl: string | null): string[] {
+  if (imageUrl === null) {
+    return [];
+  }
+  return [imageUrl];
+}
+
 // The URLs of the images of several printings (see getPrintingImageUrl), one per printing, in the order of the printings.
 // Printings that show the same image repeat it. A printing whose card has no image adds none, so this is empty (show the
 // placeholder) if none of them has an image.

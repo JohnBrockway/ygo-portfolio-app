@@ -2,13 +2,14 @@ import type { ReactNode } from "react";
 import type { DemandSatisfaction } from "../data/lists/demandSatisfaction";
 import { editionLabel } from "../data/definitions/editions";
 import type { FoundPrinting } from "../data/data/foundPrintings";
-import { getPrintingImageUrl } from "../data/printings/images";
+import { getPrintingImageUrl, toImageUrls } from "../data/printings/images";
 import { printingName } from "../data/printings/printings";
 import type { TileSelection } from "../data/lists/tileSelection";
+import { tileTypeClass } from "../data/util/tileTypeClass";
 import type { Edition } from "../data/definitions/types";
 import { EditionSteppers } from "./EditionSteppers";
-import { TileButton } from "./TileButton";
-import { TileLink } from "./TileLink";
+import { Tile } from "./Tile";
+import { TileLayout } from "./TileLayout";
 
 // The tile for one specific printing: tint, unverified & owned badges, the printing's image, and the card's title,
 // with two meta rows under it: set number and region, then the printing's name. It links to the printing page, or,
@@ -39,47 +40,34 @@ export function PrintingTile({
     printingText += ` · ${editionLabel(edition)}`;
   }
 
-  const meta = (
-    <>
-      <div className="tile-meta">
-        {setcode.set_number_synthetic ? null : <span className="tag">{setcode.set_number}</span>}
-        <span className="tag">{set.region}</span>
-      </div>
-      <div className="tile-meta">
-        <span className="muted">{printingText}</span>
-        {extraTag}
-      </div>
-    </>
-  );
+  let footer: ReactNode = null;
+  if (selection === null && edition === null) {
+    footer = <EditionSteppers found={found} />;
+  }
 
-  const imageUrl = getPrintingImageUrl(card, printing);
-  if (selection === null) {
-    let footer: ReactNode = null;
-    if (edition === null) {
-      footer = <EditionSteppers found={found} />;
-    }
-    return (
-      <TileLink
-        to={`/printings/${setcode.setcode_id}`}
-        card={card}
-        imageUrl={imageUrl}
+  return (
+    <Tile
+      tileClass={tileTypeClass(card.card_type)}
+      title={card.title}
+      action={{ kind: "link", to: `/printings/${setcode.setcode_id}` }}
+      selection={selection}
+      footer={footer}
+    >
+      <TileLayout
+        imageUrls={toImageUrls(getPrintingImageUrl(card, printing))}
+        title={card.title}
         hasUnverifiedPrinting={!printing.verified}
         satisfaction={satisfaction}
-        footer={footer}
       >
-        {meta}
-      </TileLink>
-    );
-  }
-  return (
-    <TileButton
-      card={card}
-      imageUrl={imageUrl}
-      hasUnverifiedPrinting={!printing.verified}
-      satisfaction={satisfaction}
-      selection={selection}
-    >
-      {meta}
-    </TileButton>
+        <div className="tile-meta">
+          {setcode.set_number_synthetic ? null : <span className="tag">{setcode.set_number}</span>}
+          <span className="tag">{set.region}</span>
+        </div>
+        <div className="tile-meta">
+          <span className="muted">{printingText}</span>
+          {extraTag}
+        </div>
+      </TileLayout>
+    </Tile>
   );
 }

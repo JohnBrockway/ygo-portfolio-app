@@ -5,8 +5,7 @@ import type { ListEntryRecord } from "../data/indexedDb/listsDb";
 import { hasUnverifiedPrinting } from "../data/printings/printings";
 import { tileTypeClass } from "../data/util/tileTypeClass";
 import { StackIcon } from "./ActionIcons";
-import { OwnedBadge } from "./OwnedBadge";
-import { TileFrame } from "./TileFrame";
+import { Tile } from "./Tile";
 import { TileLayout } from "./TileLayout";
 
 const STACK_LABEL = "A group: any one of its entries will do";
@@ -21,9 +20,9 @@ function GroupStackBadge() {
 }
 
 // A live group on a list page, folded up into one tile: a stack of the images of its members, the title, how many members
-// there are, a badge saying it is a group and one saying how much of what the group asks for is owned. The tile is a
-// button, inside the tinted frame (see TileFrame), that opens the group (see EntryGroupContainer for what it opens into).
-// tiles are the group's members, in the order they are shown in.
+// there are, a badge saying it is a group and one saying how much of what the group asks for is owned. The tile's main
+// element is a button that opens the group (see Tile, and EntryGroupContainer for what it opens into). tiles are the
+// group's members, in the order they are shown in.
 export function GroupTile({
   title,
   tiles,
@@ -43,26 +42,18 @@ export function GroupTile({
   const tintClass = firstFound === undefined ? "tile" : tileTypeClass(firstFound.card.card_type);
 
   return (
-    <TileFrame tileClass={tintClass}>
-      <button
-        className="tile-main"
-        type="button"
-        aria-expanded={false}
-        aria-label={`Expand group ${title}`}
-        onClick={onExpand}
+    <Tile tileClass={tintClass} action={{ kind: "expand", label: `Expand group ${title}`, onExpand }}>
+      <TileLayout
+        imageUrls={getPrintingImageUrls(foundPrintings)}
+        title={title}
+        hasUnverifiedPrinting={hasUnverifiedPrinting(foundPrintings.map(({ printing }) => printing))}
+        satisfaction={satisfaction}
+        stackBadge={<GroupStackBadge />}
       >
-        <TileLayout
-          imageUrls={getPrintingImageUrls(foundPrintings)}
-          title={title}
-          hasUnverifiedPrinting={hasUnverifiedPrinting(foundPrintings.map(({ printing }) => printing))}
-          ownedBadge={<OwnedBadge satisfaction={satisfaction} />}
-          stackBadge={<GroupStackBadge />}
-        >
-          <div className="tile-meta">
-            <span className="tag">Any of {tiles.length}</span>
-          </div>
-        </TileLayout>
-      </button>
-    </TileFrame>
+        <div className="tile-meta">
+          <span className="tag">Any of {tiles.length}</span>
+        </div>
+      </TileLayout>
+    </Tile>
   );
 }

@@ -36,8 +36,12 @@ export function isCollectionComplete(satisfaction: DemandSatisfaction | null): b
 // The badge on the bottom-right corner of a tile on a list page: how much of what the tile's list wants is covered by
 // what is owned, as the solver worked it out (see getDemandSatisfaction). The tile of a plain entry gets the satisfaction
 // of its entry, and the tile of a group the satisfaction of the group. For a partly covered group the counts are those of
-// the member that is closest to covered. The ring or disc itself is in the corner of the tile's image.
-export function OwnedBadge({ satisfaction }: { satisfaction: DemandSatisfaction }) {
+// the member that is closest to covered. The ring or disc itself is in the corner of the tile's image. A tile that has no
+// badge has no satisfaction (null), and then nothing is shown.
+export function OwnedBadge({ satisfaction }: { satisfaction: DemandSatisfaction | null }) {
+  if (satisfaction === null) {
+    return null;
+  }
   const label = getSatisfactionLabel(satisfaction);
   return (
     <span className={LEVEL_CLASS_NAMES[satisfaction.level]} role="img" aria-label={label} title={label}>

@@ -1,18 +1,17 @@
-import { Link } from "react-router-dom";
-import { setImageUrl } from "../data/printings/images";
+import { setImageUrl, toImageUrls } from "../data/printings/images";
 import type { CardSet } from "../data/definitions/types";
-import { TileImage } from "./TileImage";
+import { Tile } from "./Tile";
+import { TileLayout } from "./TileLayout";
 
+// A tile for a set, linking to the set's page, with the set's image and region.
 export function SetTile({ set }: { set: CardSet }) {
   return (
-    <Link to={`/sets/${set.set_id}`} className="tile" title={set.title}>
-      <TileImage imageUrl={setImageUrl(set)} />
-      <div className="tile-body">
-        <div className="tile-title">{set.title}</div>
+    <Tile tileClass="tile" title={set.title} action={{ kind: "link", to: `/sets/${set.set_id}` }}>
+      <TileLayout imageUrls={toImageUrls(setImageUrl(set))} title={set.title}>
         <div className="tile-meta">
           <span className="tag">{set.region}</span>
         </div>
-      </div>
-    </Link>
+      </TileLayout>
+    </Tile>
   );
 }
