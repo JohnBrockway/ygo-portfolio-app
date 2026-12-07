@@ -8,30 +8,6 @@
   --text-muted: #9aa1ab;
   --accent: #7aa2f7;
 
-  --tile-monster-bg: #3b3028;
-  --tile-spell-bg: #1f3536;
-  --tile-trap-bg: #302839;
-  --tile-synchro-bg: #50545a;
-  --tile-ritual-bg: #243d63;
-  --tile-xyz-bg: #0c0d0f;
-  --tile-fusion-bg: #3a2a5c;
-  --tile-link-bg: #1b2142;
-  --tile-pendulum-bg: linear-gradient(
-    to right,
-    var(--tile-monster-bg),
-    var(--tile-spell-bg)
-  );
-
-  --tile-monster-tag-border: #8f7a62;
-  --tile-spell-tag-border: #3f8588;
-  --tile-trap-tag-border: #8a6aa8;
-  --tile-synchro-tag-border: #a9aeb5;
-  --tile-ritual-tag-border: #5a86c0;
-  --tile-xyz-tag-border: #6b717b;
-  --tile-fusion-tag-border: #8068c0;
-  --tile-link-tag-border: #5560a0;
-  --tile-pendulum-tag-border: #678075;
-
   --nav-height: 3.5rem;
   --sidebar-width: 12rem;
 
@@ -92,6 +68,7 @@ select:disabled {
   cursor: default;
 }
 
+/* A list is a plain list of things. One that should read as text with bullets says so with .bullet-list. */
 ul,
 ol {
   margin: 0;
@@ -109,8 +86,15 @@ ol {
 .nav-link,
 .open-button,
 .icon-button,
+.list-button,
 .corner-remove-button,
-.binder-add-pages {
+.binder-add-pages,
+.tile-image,
+.tile-unverified,
+.tile-group-badge,
+.tile-owned,
+.tile-complete-overlay,
+.floating-select-button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -120,7 +104,10 @@ ol {
 .row-heading,
 .row-meta,
 .row-actions,
+.tile-meta,
 .filter-toggles,
+.image-picker,
+.art-choices,
 .inline-form,
 .grid-size-fields {
   display: flex;
@@ -430,7 +417,7 @@ ol {
 
 /* Bordered controls light up when hovered or focused with the keyboard, and dim while they are disabled. :where keeps the
    specificity of the control's class out of it, so that a rule for one control can still override these. */
-:where(.action-button, .select-input, .binder-add-pages):is(:enabled:hover, :focus-visible) {
+:where(.action-button, .select-input, .binder-add-pages, .panel-add, .copies-chip):is(:enabled:hover, :focus-visible) {
   border-color: var(--accent);
   outline: none;
 }
@@ -546,23 +533,7 @@ ol {
   text-align: center;
 }
 
-.search-form {
-  display: flex;
-  gap: 0.5rem;
-  margin: 1rem 0;
-}
-
-.search-form .search-bar {
-  flex: 1 1 auto;
-  width: auto;
-  min-width: 0;
-  margin: 0;
-}
-
-.search-form .action-button {
-  height: auto;
-}
-
+/* Tiles: the card-shaped boxes of sets, cards, printings and entries of a list (see Tile and TileLayout). */
 .tile-grid {
   --tile-width: 9.5rem;
 
@@ -571,8 +542,6 @@ ol {
   justify-content: center;
   gap: 1rem;
   margin: 1rem 0 0;
-  padding: 0;
-  list-style: none;
 }
 
 @media (min-width: 800px) {
@@ -586,15 +555,72 @@ ol {
   width: var(--tile-width);
 }
 
+/* The tint of a tile hints at its card type (see tileTypeClass): its background, and the border colour of the tags and
+   buttons on it (the default border is too faint against a tint). */
+.tile-monster {
+  --tile-bg: #3b3028;
+  --tile-tag-border: #8f7a62;
+}
+
+.tile-spell {
+  --tile-bg: #1f3536;
+  --tile-tag-border: #3f8588;
+}
+
+.tile-trap {
+  --tile-bg: #302839;
+  --tile-tag-border: #8a6aa8;
+}
+
+.tile-synchro {
+  --tile-bg: #50545a;
+  --tile-tag-border: #a9aeb5;
+}
+
+.tile-ritual {
+  --tile-bg: #243d63;
+  --tile-tag-border: #5a86c0;
+}
+
+.tile-xyz {
+  --tile-bg: #0c0d0f;
+  --tile-tag-border: #6b717b;
+}
+
+.tile-fusion {
+  --tile-bg: #3a2a5c;
+  --tile-tag-border: #8068c0;
+}
+
+.tile-link {
+  --tile-bg: #1b2142;
+  --tile-tag-border: #5560a0;
+}
+
+/* Between the monster and the spell tint. */
+.tile-pendulum {
+  --tile-bg: linear-gradient(to right, #3b3028, #1f3536);
+  --tile-tag-border: #678075;
+}
+
 .tile {
   position: relative;
   display: flex;
   flex-direction: column;
   height: 100%; /* tiles in the same row end up the same height */
   overflow: hidden;
-  background: var(--surface);
+  background: var(--tile-bg, var(--surface));
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
+}
+
+.tile .tag,
+.tile-footer .action-button {
+  border-color: var(--tile-tag-border, var(--border));
+}
+
+.tile-footer .action-button:is(:enabled:hover, :focus-visible) {
+  border-color: var(--accent);
 }
 
 .tile-main {
@@ -605,16 +631,11 @@ ol {
   text-decoration: none;
 }
 
-/* In select mode, and on the tile of a group, the main element is a button: undo how a button looks by default. */
+/* In select mode, and on the tile of a group, the main element is a button, which is only as wide as what is in it
+   unless it is told otherwise. */
 button.tile-main {
   width: 100%;
-  padding: 0;
-  appearance: none;
-  background: none;
-  border: 0;
-  font: inherit;
   text-align: left;
-  cursor: pointer;
 }
 
 .tile-main:focus-visible {
@@ -627,10 +648,20 @@ button.tile-main {
   border-color: var(--accent);
 }
 
+.tile-missing {
+  border-color: var(--danger);
+}
+
+.tile-missing .tile-meta {
+  overflow-wrap: anywhere;
+}
+
+.tile-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
 .tile-image {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   aspect-ratio: var(--tile-image-ratio, 4 / 3);
   padding: 0.5rem;
   background: var(--bg);
@@ -644,7 +675,23 @@ button.tile-main {
 }
 
 .tile-image-placeholder {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
+}
+
+/* Tile image made of several images stacked like a pile of cards (see ImageStack). It reuses the .tile-image box;
+   the area sits inside it where the box's 0.5rem padding would be, and ImageStack places each image in it. */
+.tile-stack {
+  position: relative;
+}
+
+.tile-stack-area {
+  position: absolute;
+  inset: 0.5rem;
+}
+
+.tile-stack-area img {
+  position: absolute;
+  object-fit: contain;
 }
 
 .tile-body {
@@ -660,35 +707,25 @@ button.tile-main {
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   line-height: 1.3;
 }
 
 /* Tags and the version count on a tile wrap onto further lines. */
 .tile-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   gap: 0.25rem;
-  font-size: 0.75rem;
-}
-
-.tile-meta .tag {
-  text-transform: uppercase;
+  font-size: var(--text-xs);
 }
 
 .tile-footer {
-  padding: 0rem 0.625rem 0.5rem 0.625rem;
+  padding: 0 0.625rem 0.5rem;
 }
 
 .edition-steppers {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: 0.25rem;
 }
 
 .edition-steppers > li {
@@ -702,6 +739,114 @@ button.tile-main {
 /* Card tiles: portrait image area, matching the 360x480 image files (art-only images letterbox inside it). */
 .tile-grid-cards {
   --tile-image-ratio: 3 / 4;
+}
+
+/* The image and the badges on it: the frame is what the badges are placed against. Each badge is in a corner of it, on a
+   dark background. */
+.tile-image-frame {
+  position: relative;
+}
+
+.tile-unverified,
+.tile-group-badge,
+.tile-owned {
+  position: absolute;
+  z-index: 10;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: rgba(20, 22, 26, 0.9);
+  border-radius: 50%;
+  line-height: 1;
+}
+
+.tile-unverified {
+  bottom: 0.375rem;
+  left: 0.375rem;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.tile-group-badge {
+  top: 0.375rem;
+  right: 0.375rem;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+}
+
+.tile-group-badge svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* By default a ring in the amber of "not owned (enough) yet", over the dark background the other badges have. */
+.tile-owned {
+  right: 0.375rem;
+  bottom: 0.375rem;
+  border: 2px solid var(--owned-incomplete);
+  color: var(--bg);
+}
+
+.tile-owned-partial {
+  background-image: linear-gradient(to right, var(--owned-incomplete) 50%, transparent 50%);
+}
+
+.tile-owned-below {
+  background: var(--owned-incomplete);
+}
+
+.tile-owned svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  stroke-width: 3;
+}
+
+.tile-complete-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  color: rgba(255, 255, 255, 0.75);
+  pointer-events: none;
+}
+
+.tile-complete-overlay svg {
+  width: 45%;
+  max-width: 4rem;
+  height: auto;
+  stroke-width: 2.5;
+}
+
+.tile-image-frame-complete .tile-image {
+  filter: brightness(0.2);
+}
+
+/* Thumbnails of a card's images that are buttons for choosing between them (see CardImages and PrintingEditor). The one
+   that is chosen has the accent border, and the others are dimmed. */
+.image-picker button,
+.art-choices button {
+  padding: 0;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  opacity: 0.6;
+}
+
+:is(.image-picker, .art-choices) button:is(:hover, :focus-visible) {
+  opacity: 1;
+  outline: none;
+}
+
+:is(.image-picker, .art-choices) button[aria-pressed="true"] {
+  border-color: var(--accent);
+  opacity: 1;
+}
+
+.image-picker img,
+.art-choices img {
+  display: block;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
 }
 
 /* Card detail page: hero image, with a row of small images to choose between a card's images. */
@@ -719,42 +864,16 @@ button.tile-main {
   object-fit: contain;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
 }
 
 .image-picker {
-  display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem;
   margin-bottom: 1.5rem;
 }
 
-.image-picker button {
-  padding: 0;
-  background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: 0.375rem;
-  cursor: pointer;
-  opacity: 0.6;
-}
-
-.image-picker button:hover,
-.image-picker button:focus-visible {
-  opacity: 1;
-  outline: none;
-}
-
-.image-picker button[aria-pressed="true"] {
-  border-color: var(--accent);
-  opacity: 1;
-}
-
 .image-picker img {
-  display: block;
   width: 3rem;
-  aspect-ratio: 3 / 4;
-  object-fit: contain;
 }
 
 /* Printing page: the art a verified printing shows. */
@@ -771,14 +890,11 @@ button.tile-main {
   object-fit: contain;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 0.375rem;
+  border-radius: var(--radius-sm);
 }
 
 /* Edit mode: choosing which of the card's images a printing shows. */
 .art-choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
   margin: 0.5rem 0;
 }
 
@@ -786,34 +902,222 @@ button.tile-main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.125rem;
-  padding: 0 0 0.25rem;
-  background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: 0.375rem;
+  gap: 0.25rem;
+  padding-bottom: 0.25rem;
   color: var(--text-muted);
-  font: inherit;
-  font-size: 0.75rem;
-  cursor: pointer;
-  opacity: 0.6;
-}
-
-.art-choices button:hover,
-.art-choices button:focus-visible {
-  opacity: 1;
-  outline: none;
-}
-
-.art-choices button[aria-pressed="true"] {
-  border-color: var(--accent);
-  opacity: 1;
+  font-size: var(--text-xs);
 }
 
 .art-choices img {
-  display: block;
   width: 6rem;
-  aspect-ratio: 3 / 4;
-  object-fit: contain;
+}
+
+/* The button that selects tiles (see SelectButton): floats in a corner of the screen. */
+.floating-select-button {
+  --floating-button-size: 3rem;
+
+  position: fixed;
+  right: 1rem;
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 1rem);
+  z-index: 30;
+  width: var(--floating-button-size);
+  height: var(--floating-button-size);
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  color: var(--bg);
+}
+
+.floating-select-button svg {
+  width: calc(var(--floating-button-size) * 0.5);
+  height: calc(var(--floating-button-size) * 0.5);
+}
+
+.floating-select-button:is(:hover, :focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* Wider screens have the navigation in a sidebar, so the button goes down to the corner. */
+@media (min-width: 800px) {
+  .floating-select-button {
+    right: 1.5rem;
+    bottom: 1.5rem;
+  }
+}
+
+/* Printing page: a grid of panels, one per printing. Unlike a tile a panel isn't a link, so it can hold controls. */
+.panel-grid {
+  --panel-width: 20rem;
+
+  display: grid;
+  /* Columns are at most --panel-width wide (and never wider than the screen); extra space stays empty. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--panel-width)), var(--panel-width)));
+  gap: 1rem;
+  margin: 1rem 0 0;
+}
+
+/* Edit mode: wider panels, because they hold the artwork picker. */
+.panel-grid-edit {
+  --panel-width: 28rem;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+/* Pushed to the bottom, so the editions line up across panels in the same row. */
+.panel-editions {
+  margin-top: auto;
+}
+
+.panel-editions p {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* Edit mode: the dashed "add another version" panel. */
+.panel-add {
+  align-items: center;
+  justify-content: center;
+  min-height: 6rem;
+  background: transparent;
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.panel-add:is(:enabled:hover, :focus-visible) {
+  color: var(--text);
+}
+
+.edition-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: 0.5rem;
+}
+
+.edition-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.edition-cell .stepper {
+  justify-content: center;
+}
+
+.edition-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.stepper .action-button {
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  padding: 0;
+}
+
+.stepper-value {
+  min-width: 1.25rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper .stepper-value-button {
+  width: auto;
+  min-width: var(--control-height-sm);
+  padding: 0 0.25rem;
+}
+
+.copies-chip {
+  align-self: center;
+  max-width: 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* The chip when no copy is besides NM: dashed and muted, so it reads as something to add, not as a count. */
+.copies-chip-add {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.copies-chip-add:is(:hover, :focus-visible) {
+  color: var(--text);
+}
+
+.list-button {
+  width: 100%;
+  height: var(--control-height-sm);
+  padding: 0;
+}
+
+.list-button[aria-pressed="true"] {
+  color: var(--heart);
+}
+
+/* The one-click button when it adds to a list of the user's own: it shows a bookmark, not the Wishlist heart. */
+.list-button-custom[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+/* The wishlist heart and the "more lists" button side by side: the heart takes the width the trigger leaves. */
+.list-buttons {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.list-buttons > .list-button {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+.list-buttons > .list-menu-trigger {
+  flex: 0 0 var(--control-height-sm);
+}
+
+.list-menu-trigger-on {
+  color: var(--accent);
+}
+
+.search-form {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.search-form .search-bar {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.search-form .action-button {
+  height: auto;
 }
 
 /* Binder page, whole screen: 2 panes within, the page itself does not scroll. The panes are direct children of this, and
@@ -1266,232 +1570,6 @@ button.tile-main {
   gap: 0.5rem;
 }
 
-/* Tile image made of several images stacked like a pile of cards (see ImageStack). It reuses the .tile-image box;
-   the area sits inside it where the box's 0.5rem padding would be, and ImageStack places each image in it. */
-.tile-stack {
-  position: relative;
-}
-
-.tile-stack-area {
-  position: absolute;
-  inset: 0.5rem;
-}
-
-.tile-stack-area img {
-  position: absolute;
-  object-fit: contain;
-}
-
-.tile-monster {
-  --tile-tag-border: var(--tile-monster-tag-border);
-  background: var(--tile-monster-bg);
-}
-
-.tile-spell {
-  --tile-tag-border: var(--tile-spell-tag-border);
-  background: var(--tile-spell-bg);
-}
-
-.tile-trap {
-  --tile-tag-border: var(--tile-trap-tag-border);
-  background: var(--tile-trap-bg);
-}
-
-.tile-synchro {
-  --tile-tag-border: var(--tile-synchro-tag-border);
-  background: var(--tile-synchro-bg);
-}
-
-.tile-ritual {
-  --tile-tag-border: var(--tile-ritual-tag-border);
-  background: var(--tile-ritual-bg);
-}
-
-.tile-xyz {
-  --tile-tag-border: var(--tile-xyz-tag-border);
-  background: var(--tile-xyz-bg);
-}
-
-.tile-fusion {
-  --tile-tag-border: var(--tile-fusion-tag-border);
-  background: var(--tile-fusion-bg);
-}
-
-.tile-link {
-  --tile-tag-border: var(--tile-link-tag-border);
-  background: var(--tile-link-bg);
-}
-
-.tile-pendulum {
-  --tile-tag-border: var(--tile-pendulum-tag-border);
-  background: var(--tile-pendulum-bg);
-}
-
-/* Tags, and the buttons of the footer's steppers, take the border colour of the tile's tint (the default border is too
-   faint against it). */
-.tile .tag,
-.tile-footer .action-button {
-  border-color: var(--tile-tag-border, var(--border));
-}
-
-.tile-footer .action-button:hover:enabled,
-.tile-footer .action-button:focus-visible {
-  border-color: var(--accent);
-}
-
-/* The image and the badges on it: the frame is what the badges are placed against. */
-.tile-image-frame {
-  position: relative;
-}
-
-.tile-unverified {
-  position: absolute;
-  bottom: 0.375rem;
-  left: 0.375rem;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1rem;
-  height: 1rem;
-  background: rgba(20, 22, 26, 0.9);
-  border-radius: 50%;
-  color: var(--text-muted);
-  font-size: 0.625rem;
-  font-weight: 600;
-  line-height: 1;
-  opacity: 0.8;
-}
-
-.tile-group-badge {
-  position: absolute;
-  top: 0.375rem;
-  right: 0.375rem;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  background: rgba(20, 22, 26, 0.9);
-  border-radius: 0.375rem;
-  color: var(--text);
-}
-
-.tile-group-badge svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-/* By default a ring in the amber of "not owned (enough) yet", over the dark background the unverified badge has. */
-.tile-owned {
-  position: absolute;
-  right: 0.375rem;
-  bottom: 0.375rem;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1rem;
-  height: 1rem;
-  background: rgba(20, 22, 26, 0.9);
-  border: 2px solid var(--owned-incomplete);
-  border-radius: 50%;
-  color: var(--bg);
-  line-height: 1;
-}
-
-.tile-owned-partial {
-  background-image: linear-gradient(to right, var(--owned-incomplete) 50%, transparent 50%);
-}
-
-.tile-owned-below {
-  background: #f59e0b;
-  border-color: #f59e0b;
-  color: #1c1917;
-}
-
-.tile-complete-overlay {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: rgba(255, 255, 255, 0.75);
-  pointer-events: none;
-}
-
-.tile-complete-overlay svg {
-  width: 45%;
-  max-width: 4rem;
-  height: auto;
-  stroke-width: 2.5;
-}
-
-.tile-image-frame-complete .tile-image {
-  filter: brightness(0.2);
-}
-
-.tile-owned svg {
-  width: 0.875rem;
-  height: 0.875rem;
-  stroke-width: 3;
-}
-
-.tile-missing {
-  border-color: var(--danger);
-}
-
-.tile-missing .tile-meta {
-  overflow-wrap: anywhere;
-}
-
-.tile-selected {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent);
-}
-
-.floating-select-button {
-  --floating-button-size: 3rem;
-
-  position: fixed;
-  right: 1rem;
-  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 1rem);
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--floating-button-size);
-  height: var(--floating-button-size);
-  padding: 0;
-  background: var(--accent);
-  border: none;
-  border-radius: 50%;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-  color: var(--bg);
-  cursor: pointer;
-}
-
-.floating-select-button svg {
-  width: calc(var(--floating-button-size) * 0.5);
-  height: calc(var(--floating-button-size) * 0.5);
-}
-
-.floating-select-button:hover,
-.floating-select-button:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
-}
-
-/* Wider screens have the navigation in a sidebar, so the button goes down to the corner. */
-@media (min-width: 800px) {
-  .floating-select-button {
-    right: 1.5rem;
-    bottom: 1.5rem;
-  }
-}
-
 .list-selection-bar {
   position: sticky;
   top: 0;
@@ -1584,186 +1662,6 @@ button.tile-main {
   margin-top: 0.5rem;
   color: var(--text-muted);
   font-size: 0.75rem;
-}
-
-/* Printing page: a grid of panels, one per printing. Unlike a tile a panel isn't a link, so it can hold controls. */
-.panel-grid {
-  --panel-width: 20rem;
-
-  display: grid;
-  /* Columns are at most --panel-width wide (and never wider than the screen); extra space stays empty. */
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--panel-width)), var(--panel-width)));
-  gap: 1rem;
-  margin: 1rem 0 0;
-}
-
-/* Edit mode: wider panels, because they hold the artwork picker. */
-.panel-grid-edit {
-  --panel-width: 28rem;
-}
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-}
-
-.panel-title {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.3;
-}
-
-/* Pushed to the bottom, so the editions line up across panels in the same row. */
-.panel-editions {
-  margin-top: auto;
-}
-
-.panel-editions p {
-  margin: 0;
-  font-size: 0.875rem;
-}
-
-/* Edit mode: the dashed "add another version" panel. */
-.panel-add {
-  align-items: center;
-  justify-content: center;
-  min-height: 6rem;
-  background: transparent;
-  border-style: dashed;
-  color: var(--text-muted);
-  font: inherit;
-  cursor: pointer;
-}
-
-.panel-add:hover,
-.panel-add:focus-visible {
-  border-color: var(--accent);
-  color: var(--text);
-  outline: none;
-}
-
-.edition-cells {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.edition-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 0.375rem;
-}
-
-.edition-cell .stepper {
-  justify-content: center;
-}
-
-.edition-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.stepper {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.stepper .action-button {
-  width: 1.75rem;
-  height: 1.75rem;
-  padding: 0;
-}
-
-.stepper-value {
-  min-width: 1.25rem;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.stepper .stepper-value-button {
-  width: auto;
-  min-width: 1.75rem;
-  padding: 0 0.25rem;
-}
-
-.copies-chip {
-  align-self: center;
-  max-width: 100%;
-  appearance: none;
-  background: transparent;
-  color: inherit;
-  font-family: inherit;
-  text-align: center;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-
-.copies-chip:hover,
-.copies-chip:focus-visible {
-  border-color: var(--accent);
-  outline: none;
-}
-
-/* The chip when no copy is besides NM: dashed and muted, so it reads as something to add, not as a count. */
-.copies-chip-add {
-  border-style: dashed;
-  color: var(--text-muted);
-}
-
-.copies-chip-add:hover,
-.copies-chip-add:focus-visible {
-  color: var(--text);
-}
-
-.list-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 1.75rem;
-  padding: 0;
-}
-
-.list-button[aria-pressed="true"] {
-  color: var(--heart);
-}
-
-/* The one-click button when it adds to a list of the user's own: it shows a bookmark, not the Wishlist heart. */
-.list-button-custom[aria-pressed="true"] {
-  color: var(--accent);
-}
-
-/* The wishlist heart and the "more lists" button side by side: the heart takes the width the trigger leaves. */
-.list-buttons {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.list-buttons > .list-button {
-  flex: 1 1 0;
-  width: auto;
-  min-width: 0;
-}
-
-.list-buttons > .list-menu-trigger {
-  flex: 0 0 1.75rem;
-}
-
-.list-menu-trigger-on {
-  color: var(--accent);
 }
 
 /* Dialogs (the list picker, the sign in dialog): modals, so they aren't clipped or positioned by the narrow cell or bar
