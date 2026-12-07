@@ -1,6 +1,6 @@
 import { editionLabel } from "../../data/definitions/editions";
-import type { FoundPrinting } from "../../data/data/foundPrintings";
-import { printingName } from "../../data/printings/printings";
+import type { FoundPrinting } from "../../data/masterData/foundPrintings";
+import { printingName } from "../../data/masterData/printings";
 import { OwnedStepper } from "./OwnedStepper";
 
 // The footer of a PrintingTile: one row per edition of the printing's set, with the edition's name on the left and its

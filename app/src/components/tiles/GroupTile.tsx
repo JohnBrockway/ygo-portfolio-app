@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import type { DemandSatisfaction } from "../../data/lists/demandSatisfaction";
-import type { RecordWithFoundPrinting } from "../../data/data/foundPrintings";
-import { getPrintingImageUrls } from "../../data/printings/images";
-import type { ListEntryRecord } from "../../data/indexedDb/listsDb";
-import { hasUnverifiedPrinting } from "../../data/printings/printings";
-import { tileTypeClass } from "../../data/util/tileTypeClass";
+import type { RecordWithFoundPrinting } from "../../data/masterData/foundPrintings";
+import { getPrintingImageUrls } from "../../data/masterData/images";
+import type { ListEntryRecord } from "../../data/lists/listsDb";
+import { hasUnverifiedPrinting } from "../../data/masterData/printings";
+import { tileTypeClass } from "./tileTypeClass";
 import { StackIcon } from "../common/ActionIcons";
 import { printingDescription } from "./PrintingTile";
 import { Tile } from "./Tile";

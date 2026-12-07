@@ -3,11 +3,11 @@ import type { ReactNode } from "react";
 import { FilterBar } from "../components/search/FilterBar";
 import { SetTile } from "../components/sets/SetTile";
 import { getSetGames } from "../data/definitions/games";
-import { loadSets } from "../data/data/masterData";
-import { getRegions } from "../data/util/regions";
-import { matchesAllTokensInLowerText, splitQuery } from "../data/util/search";
+import { loadSets } from "../data/masterData/masterData";
+import { getRegions } from "../data/masterData/regions";
+import { matchesAllTokensInLowerText, splitQuery } from "../data/search/search";
 import { useFilterParams } from "../data/search/useFilterParams";
-import { useLoadOnMount } from "../data/data/useLoadOnMount";
+import { useLoadOnMount } from "../data/util/useLoadOnMount";
 
 export function SetsPage() {
   const { data: sets, error } = useLoadOnMount(loadSets);

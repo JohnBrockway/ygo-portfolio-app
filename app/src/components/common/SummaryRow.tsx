@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import type { RecordSaveResult } from "../../data/indexedDb/recordConventions";
+import type { RecordSaveResult } from "../../data/storage/recordConventions";
 import { PencilIcon, TrashIcon } from "./ActionIcons";
 import { NameForm } from "./NameForm";
 

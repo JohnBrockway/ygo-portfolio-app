@@ -1,8 +1,8 @@
-import { getArtworkImageFile } from "../printings/images";
+import { getArtworkImageFile } from "../masterData/images";
 import { indexBy } from "../util/groupingHelpers";
 import { draftKey, withoutDraft } from "./overrideDrafts";
 import type { OverrideDraft, OverrideDrafts } from "./overrideDrafts";
-import { cleanLabel } from "../printings/printings";
+import { cleanLabel } from "../masterData/printings";
 import type { MasterData } from "../definitions/types";
 
 export type OverrideBuild = {

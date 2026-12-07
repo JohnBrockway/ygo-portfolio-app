@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import type { TileSelection } from "../../data/lists/tileSelection";
+import type { TileSelection } from "./tileSelection";
 
 // What the main element of a tile does when the tile is not picked in select mode (in select mode it picks the tile
 // instead, whatever the action is):

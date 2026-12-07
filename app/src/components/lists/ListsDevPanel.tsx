@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { isStoragePersisted } from "../../data/indexedDb/indexedDb";
+import { isStoragePersisted } from "../../data/storage/indexedDb";
 import { clearLists } from "../../data/lists/lists";
-import { loadListsFromDatabase } from "../../data/indexedDb/listsDb";
-import type { ListsData } from "../../data/indexedDb/listsDb";
-import { resetLastPulledAt } from "../../data/firebase/sync";
+import { loadListsFromDatabase } from "../../data/lists/listsDb";
+import type { ListsData } from "../../data/lists/listsDb";
+import { resetLastPulledAt } from "../../data/cloud/sync";
 
 // Dev-only readout of the local lists database.
 export function ListsDevPanel() {

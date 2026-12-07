@@ -1,4 +1,4 @@
-import { setImageUrl, toImageUrls } from "../../data/printings/images";
+import { setImageUrl, toImageUrls } from "../../data/masterData/images";
 import type { CardSet } from "../../data/definitions/types";
 import { Tile } from "../tiles/Tile";
 import { TileLayout } from "../tiles/TileLayout";

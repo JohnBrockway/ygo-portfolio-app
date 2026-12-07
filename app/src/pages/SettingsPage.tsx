@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ListsDevPanel } from "../components/lists/ListsDevPanel";
 import { OverrideExport } from "../components/editMode/OverrideExport";
-import { isEditModeOn, setEditModeOn } from "../data/util/editMode";
+import { isEditModeOn, setEditModeOn } from "../data/editMode/editMode";
 
 export function SettingsPage() {
   // Reads the saved setting once, when the page first renders.

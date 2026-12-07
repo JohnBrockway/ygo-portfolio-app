@@ -6,18 +6,18 @@ import { PrintingTile } from "../components/tiles/PrintingTile";
 import { setNumberCollator, titleCollator } from "../data/util/collators";
 import { getGames } from "../data/definitions/games";
 import { indexBy } from "../data/util/groupingHelpers";
-import { loadMasterData } from "../data/data/masterData";
+import { loadMasterData } from "../data/masterData/masterData";
 import {
   buildFoundPrintingsOfSetcode,
   warnSetcodeMissingCardOrSet,
-} from "../data/data/foundPrintings";
-import type { FoundPrinting } from "../data/data/foundPrintings";
-import { getCardIdsWithUnverifiedPrintings } from "../data/printings/printings";
-import { getRegions } from "../data/util/regions";
-import { joinSearchTexts, matchesAllTokensInLowerText, matchesSetNumberAndTitle, splitQuery } from "../data/util/search";
+} from "../data/masterData/foundPrintings";
+import type { FoundPrinting } from "../data/masterData/foundPrintings";
+import { getCardIdsWithUnverifiedPrintings } from "../data/masterData/printings";
+import { getRegions } from "../data/masterData/regions";
+import { joinSearchTexts, matchesAllTokensInLowerText, matchesSetNumberAndTitle, splitQuery } from "../data/search/search";
 import type { Card, CardSet, MasterData, SetCode } from "../data/definitions/types";
 import { useFilterParams } from "../data/search/useFilterParams";
-import { useLoadOnMount } from "../data/data/useLoadOnMount";
+import { useLoadOnMount } from "../data/util/useLoadOnMount";
 import { CARD_SEARCH_LABEL } from "../data/search/cardSearchLabel";
 
 // A setcode prepared for searching, with the card and set it belongs to (needed for the filters, and to build the

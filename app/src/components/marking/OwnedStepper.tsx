@@ -1,6 +1,6 @@
 import { DEFAULT_CONDITION } from "../../data/definitions/conditions";
 import { getEntryQuantity, useLiveLists } from "../../data/lists/lists";
-import { OWNED_LIST_ID } from "../../data/indexedDb/listsDb";
+import { OWNED_LIST_ID } from "../../data/lists/listsDb";
 import type { Edition } from "../../data/definitions/types";
 import { ConditionStepper } from "./ConditionStepper";
 import { useOwnedCopiesDialog } from "./useOwnedCopiesDialog";

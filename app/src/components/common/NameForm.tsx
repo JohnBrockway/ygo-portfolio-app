@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode, SubmitEvent } from "react";
-import type { NameProblem, RecordSaveResult } from "../../data/indexedDb/recordConventions";
+import type { NameProblem, RecordSaveResult } from "../../data/storage/recordConventions";
 
 const NAME_PROBLEM_TEXT: Record<NameProblem, (noun: string) => string> = {
   empty: (noun) => `Give the ${noun} a name.`,

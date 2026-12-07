@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Condition } from "../../data/definitions/conditions";
 import { canChangeLists, changeEntryQuantity, getEntryCopies, useLiveLists } from "../../data/lists/lists";
-import { OWNED_LIST_ID } from "../../data/indexedDb/listsDb";
+import { OWNED_LIST_ID } from "../../data/lists/listsDb";
 import type { Edition } from "../../data/definitions/types";
 
 // A -/+ pair that changes how many copies of this printing's edition are owned in one condition, with `children` (the

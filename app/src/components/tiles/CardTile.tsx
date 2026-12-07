@@ -1,6 +1,6 @@
 import { formatCount } from "../../data/util/formatCount";
-import { getDefaultImageUrl, toImageUrls } from "../../data/printings/images";
-import { tileTypeClass } from "../../data/util/tileTypeClass";
+import { getDefaultImageUrl, toImageUrls } from "../../data/masterData/images";
+import { tileTypeClass } from "./tileTypeClass";
 import type { Card } from "../../data/definitions/types";
 import { Tile } from "./Tile";
 import { TileLayout } from "./TileLayout";

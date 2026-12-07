@@ -1,4 +1,4 @@
-import type { WorkingPrinting } from "../data/workingPrintings";
+import type { WorkingPrinting } from "../editMode/workingPrintings";
 import type { Printing, SetCode } from "../definitions/types";
 
 // A label as it is shown and saved: with the spaces around it removed, or null if nothing is left.

@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { getPlacedCardsOnPage } from "../../data/binders/binderPlacements";
 import type { BinderCardWithPrinting, PlacedCardsByPageId } from "../../data/binders/binderPlacements";
-import { MIN_PAGE_COUNT } from "../../data/indexedDb/bindersDb";
-import type { BinderRecord } from "../../data/indexedDb/bindersDb";
+import { MIN_PAGE_COUNT } from "../../data/binders/bindersDb";
+import type { BinderRecord } from "../../data/binders/bindersDb";
 import { getPageNumber } from "../../data/binders/binderSpreads";
 import type { BinderSpread } from "../../data/binders/binderSpreads";
 import { PlusIcon } from "../common/ActionIcons";

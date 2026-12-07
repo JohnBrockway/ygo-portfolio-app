@@ -1,4 +1,4 @@
-import { createConnectionGetter, requestToPromise } from "./indexedDb";
+import { createConnectionGetter, requestToPromise } from "../storage/indexedDb";
 
 // The database layer for sync bookkeeping: what this device has to remember about syncing that is not part of the lists
 // or binders themselves. Nothing in this DB itself is synced: it describes this browser, not the user's data. And it

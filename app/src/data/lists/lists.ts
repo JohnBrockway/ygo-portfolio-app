@@ -17,11 +17,11 @@ import {
   renameListInDatabase,
   setEntriesGroupsInDatabase,
   setListMinimumConditionInDatabase,
-} from "../indexedDb/listsDb";
-import type { GroupAssignment, ListEntryRecord, ListRecord, SaveResult } from "../indexedDb/listsDb";
-import { canChangeState, createMemoryStore, replaceActiveRecords } from "../data/memoryStore";
-import type { MemoryStoreState } from "../data/memoryStore";
-import { compareByOrder, SAVED_WITHOUT_RECORD } from "../indexedDb/recordConventions";
+} from "./listsDb";
+import type { GroupAssignment, ListEntryRecord, ListRecord, SaveResult } from "./listsDb";
+import { canChangeState, createMemoryStore, replaceActiveRecords } from "../storage/memoryStore";
+import type { MemoryStoreState } from "../storage/memoryStore";
+import { compareByOrder, SAVED_WITHOUT_RECORD } from "../storage/recordConventions";
 import type { Edition } from "../definitions/types";
 
 // The memory layer for lists. binders.ts is the same layer for binders and is laid out the same way; what both do alike

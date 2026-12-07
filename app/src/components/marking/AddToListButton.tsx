@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { canChangeLists, getEntryQuantity, useLiveLists } from "../../data/lists/lists";
-import { OWNED_LIST_ID } from "../../data/indexedDb/listsDb";
-import { useLiveOneClickList } from "../../data/printings/oneClickList";
+import { OWNED_LIST_ID } from "../../data/lists/listsDb";
+import { useLiveOneClickList } from "../../data/lists/oneClickList";
 import type { Edition } from "../../data/definitions/types";
 import { AddToListDialog } from "./AddToListDialog";
 import { Icon } from "../common/Icon";

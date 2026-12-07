@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { getArtworkImageFile } from "../printings/images";
+import { getArtworkImageFile } from "../masterData/images";
 import type { Card, Printing } from "../definitions/types";
 
 const DRAFTS_KEY = "printingOverrideDrafts";

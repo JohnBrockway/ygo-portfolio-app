@@ -1,5 +1,5 @@
 import { DATA_BASE_URL } from "../../config";
-import type { FoundPrinting } from "../data/foundPrintings";
+import type { FoundPrinting } from "./foundPrintings";
 import { getVerifiedArtwork } from "./printings";
 import type { Card, CardImage, CardSet, Printing } from "../definitions/types";
 

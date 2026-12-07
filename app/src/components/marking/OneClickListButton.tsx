@@ -1,6 +1,6 @@
 import { canChangeLists, changeEntryQuantity, getEntryQuantity, useLiveLists } from "../../data/lists/lists";
-import { WISHLIST_LIST_ID } from "../../data/indexedDb/listsDb";
-import { useLiveOneClickList } from "../../data/printings/oneClickList";
+import { WISHLIST_LIST_ID } from "../../data/lists/listsDb";
+import { useLiveOneClickList } from "../../data/lists/oneClickList";
 import type { Edition } from "../../data/definitions/types";
 import { OneClickListIcon } from "./OneClickListIcon";
 

@@ -1,5 +1,5 @@
-import { draftKey, maybeApplyDraft } from "../printingOverrides/overrideDrafts";
-import type { OverrideDraft, OverrideDrafts } from "../printingOverrides/overrideDrafts";
+import { draftKey, maybeApplyDraft } from "./overrideDrafts";
+import type { OverrideDraft, OverrideDrafts } from "./overrideDrafts";
 import type { Printing } from "../definitions/types";
 
 // "none": no draft.

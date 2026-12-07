@@ -2,11 +2,11 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { pickGroupIdForEntries } from "../../data/lists/entryGroups";
 import type { EntryGroup } from "../../data/lists/entryGroups";
-import type { RecordWithFoundPrinting } from "../../data/data/foundPrintings";
+import type { RecordWithFoundPrinting } from "../../data/masterData/foundPrintings";
 import { formatCount } from "../../data/util/formatCount";
 import { setEntriesGroups } from "../../data/lists/lists";
-import { getEntryKey, OWNED_LIST_ID } from "../../data/indexedDb/listsDb";
-import type { GroupAssignment, ListEntryRecord } from "../../data/indexedDb/listsDb";
+import { getEntryKey, OWNED_LIST_ID } from "../../data/lists/listsDb";
+import type { GroupAssignment, ListEntryRecord } from "../../data/lists/listsDb";
 import { RemoveEntriesDialog } from "./RemoveEntriesDialog";
 
 export interface ListSelection {

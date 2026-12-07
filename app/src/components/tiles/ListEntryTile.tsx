@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { formatConditionCounts } from "../../data/definitions/conditions";
 import type { DemandSatisfaction } from "../../data/lists/demandSatisfaction";
-import type { RecordWithFoundPrinting } from "../../data/data/foundPrintings";
-import { getOwnedCopiesOrThrow, OWNED_LIST_ID } from "../../data/indexedDb/listsDb";
-import type { ListEntryRecord } from "../../data/indexedDb/listsDb";
-import type { TileSelection } from "../../data/lists/tileSelection";
+import type { RecordWithFoundPrinting } from "../../data/masterData/foundPrintings";
+import { getOwnedCopiesOrThrow, OWNED_LIST_ID } from "../../data/lists/listsDb";
+import type { ListEntryRecord } from "../../data/lists/listsDb";
+import type { TileSelection } from "./tileSelection";
 import { MissingPrintingTile } from "./MissingPrintingTile";
 import { PrintingTile } from "./PrintingTile";
 

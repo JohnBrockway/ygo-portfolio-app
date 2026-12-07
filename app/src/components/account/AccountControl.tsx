@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { signOutCurrentUser, useLiveAuth } from "../../data/firebase/auth";
+import { signOutCurrentUser, useLiveAuth } from "../../data/cloud/auth";
 import { SignInDialog } from "./SignInDialog";
 
 // Who is signed in, with the button to sign out, or the button that opens the sign in dialog. Hovering it shows the

@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { editionLabel } from "../../data/definitions/editions";
-import type { RecordWithFoundPrinting } from "../../data/data/foundPrintings";
-import { getRecordName } from "../../data/data/foundPrintings";
+import type { RecordWithFoundPrinting } from "../../data/masterData/foundPrintings";
+import { getRecordName } from "../../data/masterData/foundPrintings";
 import { formatCount } from "../../data/util/formatCount";
 import { setEntriesGroups } from "../../data/lists/lists";
-import type { ListEntryRecord } from "../../data/indexedDb/listsDb";
+import type { ListEntryRecord } from "../../data/lists/listsDb";
 import type { RarityCollapse, RarityGroupChange } from "../../data/lists/rarityCollapse";
 
 // The rarity a member of a group is shown by, or its printing id where the master data doesn't have it.

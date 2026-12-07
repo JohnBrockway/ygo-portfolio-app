@@ -1,7 +1,7 @@
 import { DEFAULT_CONDITION, makeEmptyConditionCounts, sumConditionCounts } from "../definitions/conditions";
 import type { Condition, ConditionCounts } from "../definitions/conditions";
-import { createConnectionGetter, putAll, requestToPromise } from "./indexedDb";
-import type { IndexedDbConnection } from "./indexedDb";
+import { createConnectionGetter, putAll, requestToPromise } from "../storage/indexedDb";
+import type { IndexedDbConnection } from "../storage/indexedDb";
 import {
   applyRemoteRecords,
   changedRecord,
@@ -14,8 +14,8 @@ import {
   getNextOrder,
   makeRecordId,
   markRecordsSynced,
-} from "./recordConventions";
-import type { RecordSaveResult, RemoteRecord } from "./recordConventions";
+} from "../storage/recordConventions";
+import type { RecordSaveResult, RemoteRecord } from "../storage/recordConventions";
 import type { Edition } from "../definitions/types";
 
 // The database layer for lists. Only lists.ts may call the functions that change data (changeEntryQuantityInDatabase,

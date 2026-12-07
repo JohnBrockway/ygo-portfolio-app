@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { signInWithGoogle, useLiveAuth } from "../../data/firebase/auth";
+import { signInWithGoogle, useLiveAuth } from "../../data/cloud/auth";
 import { EmailAuthForm } from "./EmailAuthForm";
 
 // The dialog behind the Sign in button (see AccountControl). It first asks how to sign in, then carries on with that

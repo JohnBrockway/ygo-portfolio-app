@@ -1,9 +1,9 @@
 import { pickGroupIdForEntries } from "./entryGroups";
 import type { EntryGroup } from "./entryGroups";
-import type { RecordWithFoundPrinting } from "../data/foundPrintings";
-import { getEntryKey } from "../indexedDb/listsDb";
-import type { GroupAssignment, ListEntryRecord } from "../indexedDb/listsDb";
-import { cleanLabel } from "../printings/printings";
+import type { RecordWithFoundPrinting } from "../masterData/foundPrintings";
+import { getEntryKey } from "./listsDb";
+import type { GroupAssignment, ListEntryRecord } from "./listsDb";
+import { cleanLabel } from "../masterData/printings";
 
 // Collapsing rarities: putting the entries of a list that are the same printing in the same artwork, and differ only by
 // rarity, into groups. This file works out what that would change; saving it is up to the caller (see setEntriesGroups).

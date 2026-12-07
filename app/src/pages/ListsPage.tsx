@@ -13,7 +13,7 @@ import {
   renameList,
   useLiveLists,
 } from "../data/lists/lists";
-import type { ListEntryRecord, ListRecord } from "../data/indexedDb/listsDb";
+import type { ListEntryRecord, ListRecord } from "../data/lists/listsDb";
 
 function ListSummaryRow({
   list,

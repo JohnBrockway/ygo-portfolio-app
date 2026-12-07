@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import type { DemandSatisfaction } from "../../data/lists/demandSatisfaction";
 import { editionLabel } from "../../data/definitions/editions";
-import type { FoundPrinting } from "../../data/data/foundPrintings";
-import { getPrintingImageUrl, toImageUrls } from "../../data/printings/images";
-import { printingName } from "../../data/printings/printings";
-import type { TileSelection } from "../../data/lists/tileSelection";
-import { tileTypeClass } from "../../data/util/tileTypeClass";
+import type { FoundPrinting } from "../../data/masterData/foundPrintings";
+import { getPrintingImageUrl, toImageUrls } from "../../data/masterData/images";
+import { printingName } from "../../data/masterData/printings";
+import type { TileSelection } from "./tileSelection";
+import { tileTypeClass } from "./tileTypeClass";
 import type { Edition } from "../../data/definitions/types";
 import { EditionSteppers } from "../marking/EditionSteppers";
 import { Tile } from "./Tile";

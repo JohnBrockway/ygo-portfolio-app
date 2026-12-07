@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import type { EntryGroup } from "../../data/lists/entryGroups";
-import type { RecordWithFoundPrinting } from "../../data/data/foundPrintings";
+import type { RecordWithFoundPrinting } from "../../data/masterData/foundPrintings";
 import { setEntriesGroups } from "../../data/lists/lists";
-import type { ListEntryRecord } from "../../data/indexedDb/listsDb";
+import type { ListEntryRecord } from "../../data/lists/listsDb";
 import { planRarityCollapse } from "../../data/lists/rarityCollapse";
 import type { RarityCollapse } from "../../data/lists/rarityCollapse";
 import { CollapseRaritiesDialog } from "./CollapseRaritiesDialog";

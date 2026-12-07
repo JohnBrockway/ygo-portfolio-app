@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { MemoryStoreState } from "../../data/data/memoryStore";
+import type { MemoryStoreState } from "../../data/storage/memoryStore";
 
 type ErrorBannerProps = {
   // What failed to load or save, in the plural and as the user knows it: "lists", "binders".

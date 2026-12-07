@@ -1,5 +1,5 @@
-import { createConnectionGetter, putAll, requestToPromise } from "./indexedDb";
-import type { ListEntryRecord } from "./listsDb";
+import { createConnectionGetter, putAll, requestToPromise } from "../storage/indexedDb";
+import type { ListEntryRecord } from "../lists/listsDb";
 import {
   applyRemoteRecords,
   changedRecord,
@@ -12,8 +12,8 @@ import {
   getNextOrder,
   makeRecordId,
   markRecordsSynced,
-} from "./recordConventions";
-import type { RecordSaveResult, RemoteRecord } from "./recordConventions";
+} from "../storage/recordConventions";
+import type { RecordSaveResult, RemoteRecord } from "../storage/recordConventions";
 import type { Edition } from "../definitions/types";
 
 // The database layer for binders. Only binders.ts may call the functions that change data (.*InDatabase): it's what keeps

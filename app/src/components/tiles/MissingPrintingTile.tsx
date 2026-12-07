@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { DemandSatisfaction } from "../../data/lists/demandSatisfaction";
 import { editionLabel } from "../../data/definitions/editions";
-import type { TileSelection } from "../../data/lists/tileSelection";
+import type { TileSelection } from "./tileSelection";
 import type { Edition } from "../../data/definitions/types";
 import { OwnedBadge } from "./OwnedBadge";
 import { Tile } from "./Tile";

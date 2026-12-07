@@ -1,4 +1,4 @@
-import type { BinderCardRecord, BinderRecord } from "../../data/indexedDb/bindersDb";
+import type { BinderCardRecord, BinderRecord } from "../../data/binders/bindersDb";
 import { formatCount } from "../../data/util/formatCount";
 
 // What a binder holds, in one line: the grid of its pages, how many pages, and how many cards (placed or not).

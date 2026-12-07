@@ -2,9 +2,9 @@ import { useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { canChangeLists, changeEntryQuantity, getEntryQuantity, useLiveLists } from "../../data/lists/lists";
 import type { ListsState } from "../../data/lists/lists";
-import { OWNED_LIST_ID } from "../../data/indexedDb/listsDb";
-import type { ListRecord } from "../../data/indexedDb/listsDb";
-import { setOneClickListId, useLiveOneClickList } from "../../data/printings/oneClickList";
+import { OWNED_LIST_ID } from "../../data/lists/listsDb";
+import type { ListRecord } from "../../data/lists/listsDb";
+import { setOneClickListId, useLiveOneClickList } from "../../data/lists/oneClickList";
 import type { Edition } from "../../data/definitions/types";
 import { OneClickListIcon } from "./OneClickListIcon";
 

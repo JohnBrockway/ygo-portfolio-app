@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { refreshBinders, useLiveBinders } from "../../data/binders/binders";
 import { refreshLists, useLiveLists } from "../../data/lists/lists";
-import { syncNow, useLiveSyncStatus } from "../../data/firebase/sync";
+import { syncNow, useLiveSyncStatus } from "../../data/cloud/sync";
 import { AccountControl } from "../account/AccountControl";
 import { AccountGuardBanner } from "../account/AccountGuardBanner";
 import { ErrorBanner } from "./ErrorBanner";

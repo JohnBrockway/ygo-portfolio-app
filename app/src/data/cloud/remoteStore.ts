@@ -13,7 +13,7 @@ import {
 } from "firebase/firestore";
 import type { QueryConstraint, QueryDocumentSnapshot } from "firebase/firestore";
 import { firestore } from "./firebase";
-import type { SyncCollection } from "../indexedDb/syncDb";
+import type { SyncCollection } from "./syncDb";
 
 // The cloud layer: the only file that calls Firestore. It knows about documents and collections under users/{uid}/,
 // not about lists or binders.

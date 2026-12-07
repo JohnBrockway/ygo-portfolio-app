@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
-import { createAccountWithEmail, sendPasswordReset, signInWithEmail } from "../../data/firebase/auth";
-import type { AuthActionResult } from "../../data/firebase/auth";
+import { createAccountWithEmail, sendPasswordReset, signInWithEmail } from "../../data/cloud/auth";
+import type { AuthActionResult } from "../../data/cloud/auth";
 
 type EmailAuthMode = "sign-in" | "create-account" | "reset-password";
 
