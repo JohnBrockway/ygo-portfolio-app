@@ -30,7 +30,7 @@ import type { ListsState } from "../data/lists/lists";
 import { getEntryKey, OWNED_LIST_ID } from "../data/lists/listsDb";
 import type { ListEntryRecord } from "../data/lists/listsDb";
 import { loadMasterData } from "../data/masterData/masterData";
-import { printingName } from "../data/masterData/printings";
+import { getShownSetNumber, printingName } from "../data/masterData/printings";
 import { getRegions } from "../data/masterData/regions";
 import { indexBy } from "../data/util/groupingHelpers";
 import { toggleInSet } from "../data/util/toggleInSet";
@@ -104,8 +104,9 @@ function getTileSearchText({ record, found }: RecordWithFoundPrinting<ListEntryR
     // The tile shows the printing id in place of the name, so that is what the filter matches.
     return record.printingId.toLowerCase();
   }
-  // Synthetic set numbers aren't shown on tiles, so they aren't searchable.
-  const numberText = found.setcode.set_number_synthetic ? "" : found.setcode.set_number.toLowerCase();
+  // A set number that isn't shown on tiles isn't searchable.
+  const shownSetNumber = getShownSetNumber(found.setcode);
+  const numberText = shownSetNumber === null ? "" : shownSetNumber.toLowerCase();
   return joinSearchTexts(numberText, found.card.title.toLowerCase());
 }
 

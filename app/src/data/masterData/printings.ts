@@ -39,6 +39,12 @@ export function printingName(
   }
 }
 
+// The set number as the UI shows it, or null for a setcode whose set number the data made up (set_number_synthetic): that
+// one means nothing to the user, so it is never shown or searchable.
+export function getShownSetNumber(setcode: SetCode): string | null {
+  return setcode.set_number_synthetic ? null : setcode.set_number;
+}
+
 // What a printing is called with its edition after it, e.g. "Secret Rare · 1st Edition": the printing's name, then the
 // edition for a record that is of a specific edition (edition is not null).
 export function printingDescription(found: FoundPrinting, edition: Edition | null): string {

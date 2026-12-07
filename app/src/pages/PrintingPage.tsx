@@ -1,6 +1,7 @@
 import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
+import { RegionTag } from "../components/common/RegionTag";
 import { EditionCells } from "../components/marking/EditionCells";
 import { PrintingArt } from "../components/editMode/PrintingArt";
 import { PrintingEditor } from "../components/editMode/PrintingEditor";
@@ -9,7 +10,7 @@ import { getAvailableImages } from "../data/masterData/images";
 import { loadMasterData } from "../data/masterData/masterData";
 import { draftKey, updateDrafts, useDrafts, withDraft, withoutDraft } from "../data/editMode/overrideDrafts";
 import type { OverrideDraft } from "../data/editMode/overrideDrafts";
-import { printingName } from "../data/masterData/printings";
+import { getShownSetNumber, printingName } from "../data/masterData/printings";
 import type { Edition, MasterData } from "../data/definitions/types";
 import { useLoadOnMount } from "../data/util/useLoadOnMount";
 import { createPendingPrinting, getWorkingPrintings } from "../data/editMode/workingPrintings";
@@ -71,6 +72,11 @@ function PrintingDetail({ data, setcodeId }: { data: MasterData; setcodeId: stri
     setPendingPrintings([...pendingPrintings, createPendingPrinting(rarity, Math.max(...variants) + 1)]);
   };
 
+  const regionTag: ReactNode = set === undefined ? null : <RegionTag region={set.region} />;
+  const shownSetNumber = getShownSetNumber(setcode);
+  const setNumberText: ReactNode = shownSetNumber === null ? null : <span>{shownSetNumber}</span>;
+  const editModeTag: ReactNode = editMode ? <span className="tag">Edit mode</span> : null;
+
   // Edit mode's panels hold the artwork picker, so they get wider columns.
   let gridClass = "panel-grid";
   if (editMode) {
@@ -98,9 +104,9 @@ function PrintingDetail({ data, setcodeId }: { data: MasterData; setcodeId: stri
         )}
       </p>
       <div className="row-meta">
-        {set === undefined ? null : <span className="tag">{set.region.toUpperCase()}</span>}
-        {setcode.set_number_synthetic ? null : <span>{setcode.set_number}</span>}
-        {editMode ? <span className="tag">Edit mode</span> : null}
+        {regionTag}
+        {setNumberText}
+        {editModeTag}
       </div>
       <div className={gridClass}>
         {printings.map((printing, index) => {

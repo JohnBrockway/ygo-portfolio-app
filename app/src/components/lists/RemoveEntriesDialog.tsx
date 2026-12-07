@@ -4,6 +4,7 @@ import { formatConditionCounts } from "../../data/definitions/conditions";
 import { editionLabel } from "../../data/definitions/editions";
 import type { RecordWithFoundPrinting } from "../../data/masterData/foundPrintings";
 import { getRecordName } from "../../data/masterData/foundPrintings";
+import { getShownSetNumber } from "../../data/masterData/printings";
 import { formatCount } from "../../data/util/formatCount";
 import { removeEntries } from "../../data/lists/lists";
 import { getEntryKey, getOwnedCopiesOrThrow, OWNED_LIST_ID } from "../../data/lists/listsDb";
@@ -16,8 +17,9 @@ import { useModalDialog } from "../common/useModalDialog";
 function describeEntry(listEntry: RecordWithFoundPrinting<ListEntryRecord>): { name: string; details: string } {
   const { record, found } = listEntry;
   const details: string[] = [];
-  if (found !== null && !found.setcode.set_number_synthetic) {
-    details.push(found.setcode.set_number);
+  const shownSetNumber = found === null ? null : getShownSetNumber(found.setcode);
+  if (shownSetNumber !== null) {
+    details.push(shownSetNumber);
   }
   details.push(editionLabel(record.edition));
   if (found !== null) {

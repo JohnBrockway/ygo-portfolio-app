@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { BinderCardWithPrinting } from "../../data/binders/binderPlacements";
 import { getPrintingImageUrl } from "../../data/masterData/images";
-import { printingDescription } from "../../data/masterData/printings";
+import { getShownSetNumber, printingDescription } from "../../data/masterData/printings";
 
 // A binder card in little room: the image of its printing, with a caption over the bottom of it that names the card and
 // gives its set number. Not a button or a link; the caller puts it in one (a binder slot, a card pool card). It fills
@@ -28,10 +28,10 @@ export function BinderCardCompact({ binderCard }: { binderCard: BinderCardWithPr
     image = <img className="compact-card-image" src={imageUrl} alt="" loading="lazy" />;
   }
 
-  // A synthetic set number is one the data made up, so it means nothing to show (like on the tiles).
   let setNumber: ReactNode = null;
-  if (!setcode.set_number_synthetic) {
-    setNumber = <div className="compact-card-set-number">{setcode.set_number}</div>;
+  const shownSetNumber = getShownSetNumber(setcode);
+  if (shownSetNumber !== null) {
+    setNumber = <div className="compact-card-set-number">{shownSetNumber}</div>;
   }
 
   return (

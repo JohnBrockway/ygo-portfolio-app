@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { editionLabel } from "../../data/definitions/editions";
 import type { RecordWithFoundPrinting } from "../../data/masterData/foundPrintings";
 import { getRecordName } from "../../data/masterData/foundPrintings";
+import { getShownSetNumber } from "../../data/masterData/printings";
 import { formatCount } from "../../data/util/formatCount";
 import { setEntriesGroups } from "../../data/lists/lists";
 import type { ListEntryRecord } from "../../data/lists/listsDb";
@@ -21,8 +22,9 @@ function describeGroupChange(change: RarityGroupChange): { name: string; details
   const [first] = change.addedEntries;
   const members = [...change.existingMembers, ...change.addedEntries];
   const details: string[] = [];
-  if (first.found !== null && !first.found.setcode.set_number_synthetic) {
-    details.push(first.found.setcode.set_number);
+  const shownSetNumber = first.found === null ? null : getShownSetNumber(first.found.setcode);
+  if (shownSetNumber !== null) {
+    details.push(shownSetNumber);
   }
   details.push(editionLabel(first.record.edition));
   details.push(members.map(getRarityText).join(", "));

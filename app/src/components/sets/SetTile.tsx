@@ -1,5 +1,6 @@
 import { setImageUrl, toImageUrls } from "../../data/masterData/images";
 import type { CardSet } from "../../data/definitions/types";
+import { RegionTag } from "../common/RegionTag";
 import { Tile } from "../tiles/Tile";
 import { TileLayout } from "../tiles/TileLayout";
 
@@ -9,7 +10,7 @@ export function SetTile({ set }: { set: CardSet }) {
     <Tile tileClass="tile" title={set.title} action={{ kind: "link", to: `/sets/${set.set_id}` }}>
       <TileLayout imageUrls={toImageUrls(setImageUrl(set))} title={set.title}>
         <div className="tile-meta">
-          <span className="tag">{set.region}</span>
+          <RegionTag region={set.region} />
         </div>
       </TileLayout>
     </Tile>

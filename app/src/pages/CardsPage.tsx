@@ -12,7 +12,7 @@ import {
   warnSetcodeMissingCardOrSet,
 } from "../data/masterData/foundPrintings";
 import type { FoundPrinting } from "../data/masterData/foundPrintings";
-import { getCardIdsWithUnverifiedPrintings } from "../data/masterData/printings";
+import { getCardIdsWithUnverifiedPrintings, getShownSetNumber } from "../data/masterData/printings";
 import { getRegions } from "../data/masterData/regions";
 import { joinSearchTexts, matchesAllTokensInLowerText, matchesSetNumberAndTitle, splitQuery } from "../data/search/search";
 import type { Card, CardSet, MasterData, SetCode } from "../data/definitions/types";
@@ -67,7 +67,7 @@ function buildSearchableSetcodes(
   const lowerTitlesByCardId = new Map<string, string>();
 
   const sortedSetcodes = setcodes
-    .filter((setcode) => !setcode.set_number_synthetic)
+    .filter((setcode) => getShownSetNumber(setcode) !== null)
     .sort((a, b) => setNumberCollator.compare(a.set_number, b.set_number));
 
   return sortedSetcodes.flatMap((setcode): SearchableSetCode[] => {

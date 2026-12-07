@@ -3,9 +3,10 @@ import type { DemandSatisfaction } from "../../data/lists/demandSatisfaction";
 import type { RecordWithFoundPrinting } from "../../data/masterData/foundPrintings";
 import { getPrintingImageUrls } from "../../data/masterData/images";
 import type { ListEntryRecord } from "../../data/lists/listsDb";
-import { hasUnverifiedPrinting, printingDescription } from "../../data/masterData/printings";
+import { getShownSetNumber, hasUnverifiedPrinting, printingDescription } from "../../data/masterData/printings";
 import { tileTypeClass } from "./tileTypeClass";
 import { StackIcon } from "../common/ActionIcons";
+import { RegionTag } from "../common/RegionTag";
 import { Tile } from "./Tile";
 import { TileLayout } from "./TileLayout";
 
@@ -59,15 +60,21 @@ export function GroupTile({
 
   // The metadata that a printing's tile shows, where every member has the same.
   const sharedSetNumber = sharedValue(
-    tiles.map(({ found }) => (found === null || found.setcode.set_number_synthetic ? null : found.setcode.set_number)),
+    tiles.map(({ found }) => (found === null ? null : getShownSetNumber(found.setcode))),
   );
   const sharedRegion = sharedValue(tiles.map(({ found }) => (found === null ? null : found.set.region)));
   const sharedPrintingText = sharedValue(
     tiles.map(({ record, found }) => (found === null ? null : printingDescription(found, record.edition))),
   );
 
-  let setNumberTag: ReactNode = sharedSetNumber === null ? null : <span className="tag">{sharedSetNumber}</span>;
-  let regionTag: ReactNode = sharedRegion === null ? null: <span className="tag">{sharedRegion}</span>;
+  let setNumberTag: ReactNode = null;
+  if (sharedSetNumber !== null) {
+    setNumberTag = <span className="tag">{sharedSetNumber}</span>;
+  }
+  let regionTag: ReactNode = null;
+  if (sharedRegion !== null) {
+    regionTag = <RegionTag region={sharedRegion} />;
+  }
   let printingTextRow: ReactNode = null;
   if (sharedPrintingText !== null) {
     printingTextRow = (

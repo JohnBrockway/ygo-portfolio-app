@@ -2,10 +2,11 @@ import type { ReactNode } from "react";
 import type { DemandSatisfaction } from "../../data/lists/demandSatisfaction";
 import type { FoundPrinting } from "../../data/masterData/foundPrintings";
 import { getPrintingImageUrl, toImageUrls } from "../../data/masterData/images";
-import { printingDescription } from "../../data/masterData/printings";
+import { getShownSetNumber, printingDescription } from "../../data/masterData/printings";
 import type { TileSelection } from "./tileSelection";
 import { tileTypeClass } from "./tileTypeClass";
 import type { Edition } from "../../data/definitions/types";
+import { RegionTag } from "../common/RegionTag";
 import { EditionSteppers } from "../marking/EditionSteppers";
 import { Tile } from "./Tile";
 import { TileLayout } from "./TileLayout";
@@ -39,6 +40,12 @@ export function PrintingTile({
     footer = <EditionSteppers found={found} />;
   }
 
+  let setNumberTag: ReactNode = null;
+  const shownSetNumber = getShownSetNumber(setcode);
+  if (shownSetNumber !== null) {
+    setNumberTag = <span className="tag">{shownSetNumber}</span>;
+  }
+
   return (
     <Tile
       tileClass={tileTypeClass(card.card_type)}
@@ -54,8 +61,8 @@ export function PrintingTile({
         satisfaction={satisfaction}
       >
         <div className="tile-meta">
-          {setcode.set_number_synthetic ? null : <span className="tag">{setcode.set_number}</span>}
-          <span className="tag">{set.region}</span>
+          {setNumberTag}
+          <RegionTag region={set.region} />
         </div>
         <div className="tile-meta">
           <span className="muted">{printingDescription(found, edition)}</span>
