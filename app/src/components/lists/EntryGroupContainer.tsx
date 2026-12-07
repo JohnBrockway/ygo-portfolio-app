@@ -25,7 +25,7 @@ export function EntryGroupContainer({
   if (selection === null) {
     header = (
       <button
-        className="entry-group-header entry-group-header-button"
+        className="entry-group-header"
         type="button"
         aria-expanded={true}
         aria-label={`Collapse group ${title}`}
@@ -41,7 +41,7 @@ export function EntryGroupContainer({
     }
     header = (
       <button
-        className="entry-group-header entry-group-header-button"
+        className="entry-group-header"
         type="button"
         aria-pressed={selection.isSelected}
         title={title}

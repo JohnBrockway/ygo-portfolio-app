@@ -189,12 +189,14 @@ export function ListSelectionBar({
 
   return (
     <>
-      <div className="list-selection-bar">
-        <div className="list-selection-info">
-          <div className="list-selection-name">{describeSelection(selection)}</div>
+      <div className="selection-bar list-selection-bar">
+        <div className="selection-info">
+          <div className="selection-name">
+            <span className="selection-summary">{describeSelection(selection)}</span>
+          </div>
           {hint === null ? null : <div className="muted">{hint}</div>}
         </div>
-        <div className="list-selection-actions">
+        <div className="selection-actions">
           {groupButton}
           <button
             className="action-button"

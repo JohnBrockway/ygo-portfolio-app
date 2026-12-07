@@ -41,7 +41,7 @@ export function AddToListDialog({
         <h2 id={titleId} className="dialog-title">
           Add to list <span className="muted">· {label}</span>
         </h2>
-        <ul className="list-choices">
+        <ul>
           {menuLists.map((list) => {
             const onList = getEntryQuantity(lists, list.id, printingId, edition) > 0;
             const isOneClickList = oneClickList?.id === list.id;

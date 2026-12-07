@@ -116,7 +116,7 @@ export function CollapseRaritiesDialog({
           Rarities collapsed
         </h2>
         <p className="dialog-hint">{describeCollapse(collapse)}</p>
-        <ul className="list-choices collapse-report">
+        <ul className="dialog-list report-list">
           {collapse.changes.map((change) => {
             const { name, details } = describeGroupChange(change);
             return (

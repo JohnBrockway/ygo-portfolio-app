@@ -35,15 +35,15 @@ export function BinderSelectionBar({
   const placementText = placement === null ? "Not in a slot" : describePlacement(binder, placement);
 
   return (
-    <div className="binder-selection-bar">
-      <div className="binder-selection-info">
-        <div className="binder-selection-name">
-          <span className="binder-selection-card-name">{getRecordName(selectedCard)}</span>
+    <div className="selection-bar binder-selection-bar">
+      <div className="selection-info">
+        <div className="selection-name">
+          <span className="selection-summary">{getRecordName(selectedCard)}</span>
           <span className="muted"> · {describeBinderCardPrinting(selectedCard)}</span>
         </div>
         <div className="muted">{placementText}</div>
       </div>
-      <div className="binder-selection-actions">
+      <div className="selection-actions">
         <button
           className="action-button"
           type="button"

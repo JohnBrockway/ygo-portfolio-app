@@ -94,7 +94,11 @@ ol {
 .tile-group-badge,
 .tile-owned,
 .tile-complete-overlay,
-.floating-select-button {
+.floating-select-button,
+.one-click-choice,
+.binder-slot,
+.binder-slot-button,
+.compact-card-missing {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -105,6 +109,9 @@ ol {
 .row-meta,
 .row-actions,
 .tile-meta,
+.list-toolbar,
+.error-banner,
+.account-dialog-links,
 .filter-toggles,
 .image-picker,
 .art-choices,
@@ -417,7 +424,10 @@ ol {
 
 /* Bordered controls light up when hovered or focused with the keyboard, and dim while they are disabled. :where keeps the
    specificity of the control's class out of it, so that a rule for one control can still override these. */
-:where(.action-button, .select-input, .binder-add-pages, .panel-add, .copies-chip):is(:enabled:hover, :focus-visible) {
+:where(.action-button, .select-input, .binder-add-pages, .panel-add, .copies-chip, .binder-pool-card, .entry-group-header):is(
+    :enabled:hover,
+    :focus-visible
+  ) {
   border-color: var(--accent);
   outline: none;
 }
@@ -458,8 +468,8 @@ ol {
   top: -0.75rem;
   right: -0.75rem;
   z-index: 10;
-  width: 2rem;
-  height: 2rem;
+  width: var(--control-height);
+  height: var(--control-height);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 50%;
@@ -1227,7 +1237,7 @@ button.tile-main {
 .binder-page-number {
   position: absolute;
   bottom: 0;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   line-height: 1;
 }
 
@@ -1259,51 +1269,29 @@ button.tile-main {
 .binder-page {
   display: grid;
   gap: var(--binder-page-gap);
-  margin: 0;
   padding: var(--binder-page-padding);
-  list-style: none;
   background: var(--surface);
   border: var(--binder-page-border-width) solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
 }
 
 .binder-slot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   aspect-ratio: 3 / 4; /* like the card images */
   background: var(--bg);
   border: 1px dashed var(--border);
-  border-radius: 0.375rem;
+  border-radius: var(--radius-sm);
   color: var(--text-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 
-/* A slot is a cell (its size and frame, above) with a button filling it (see BinderSlot). The button holds the slot's
-   number while it is empty, or the placed card's image. */
 .binder-slot-button {
-  display: flex;
   flex: 1 1 0;
-  align-items: center;
-  justify-content: center;
   align-self: stretch;
   min-width: 0;
-  padding: 0;
-  appearance: none;
-  background: transparent;
-  border: none;
   border-radius: inherit;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
 }
 
-.binder-slot-button:disabled {
-  cursor: default;
-}
-
-.binder-slot-button:enabled:hover,
-.binder-slot-button:focus-visible {
+.binder-slot-button:is(:enabled:hover, :focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
@@ -1393,16 +1381,12 @@ button.tile-main {
   }
 }
 
-/* A card whose printing isn't in the master data (see MissingPrintingTile for the tile version). */
 .compact-card-missing {
-  display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   gap: 0.25rem;
   padding: 0.25rem;
   color: var(--danger);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   overflow-wrap: anywhere;
   text-align: center;
 }
@@ -1417,11 +1401,6 @@ button.tile-main {
   border-top: 1px solid var(--border);
   /* So that the toolbar can change layout with the width of the pane (see .binder-pool-toolbar), not of the screen. */
   container-type: inline-size;
-}
-
-.binder-pool-title {
-  margin: 0;
-  font-size: 1.25rem;
 }
 
 /* The toolbar at the top of the pool pane (see BinderPool): the add list control and the main part (the name filter, or
@@ -1466,26 +1445,13 @@ button.tile-main {
   --tile-width: 9.5rem;
 }
 
-/* A card in the pool (see BinderPoolCard): the compact card as a button, with the frame of a filled slot. It fills the
-   list item it is in, whose width is the tile-grid's. */
 .binder-pool-card {
   display: block;
   width: 100%;
-  padding: 0;
-  appearance: none;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 0.375rem;
-  color: inherit;
-  font: inherit;
+  border-radius: var(--radius-sm);
   overflow: hidden;
-  cursor: pointer;
-}
-
-.binder-pool-card:hover,
-.binder-pool-card:focus-visible {
-  border-color: var(--accent);
-  outline: none;
 }
 
 /* The card that is picked up: the accent border is doubled up with a ring, so it stands out from a hovered card. */
@@ -1531,43 +1497,50 @@ button.tile-main {
   width: auto;
   min-width: 0;
   max-width: 24rem;
-  height: 2rem;
+  height: var(--control-height);
   margin: 0;
   padding: 0 0.75rem;
 }
 
-/* The selection bar (see BinderSelectionBar): says which card is picked up, with the buttons for it right after the
-   card's info. The info is the part that gives way (cut short with an ellipsis) when there isn't room for both. */
-.binder-selection-bar {
+/* The selection bars (see BinderSelectionBar and ListSelectionBar): what is selected, with the buttons for it right
+   after. The info is the part that gives way (cut short with an ellipsis) when there isn't room for both. */
+.selection-bar {
   display: flex;
-  flex: 1 1 auto;
   align-items: center;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
   min-width: 0;
 }
 
-.binder-selection-info {
+.selection-info {
   min-width: 0;
-  overflow: hidden;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.binder-selection-name {
+.selection-name {
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.binder-selection-card-name {
+.selection-summary {
   font-weight: 600;
 }
 
-.binder-selection-actions {
+.selection-actions {
   display: flex;
   flex: none;
   gap: 0.5rem;
+}
+
+/* In the pool toolbar: one line, so the toolbar keeps its height whatever is picked up. */
+.binder-selection-bar {
+  flex: 1 1 auto;
+}
+
+.binder-selection-bar .selection-info {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .list-selection-bar {
@@ -1583,23 +1556,7 @@ button.tile-main {
   padding: 0.5rem 0.75rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
-}
-
-.list-selection-info {
-  min-width: 0;
-  font-size: 0.875rem;
-  line-height: 1.3;
-}
-
-.list-selection-name {
-  font-weight: 600;
-}
-
-.list-selection-actions {
-  display: flex;
-  flex: none;
-  gap: 0.5rem;
+  border-radius: var(--radius);
 }
 
 /* A live group on a list page (see EntryGroupContainer): the list item of the grid it is in takes the width of the group's
@@ -1609,13 +1566,11 @@ button.tile-main {
   max-width: 100%;
 }
 
-/* The bordered container that shows which tiles are members of the group. Its padding leaves room for the members' corner
-   buttons, which stick out of their tiles. */
 .entry-group {
   padding: 0.75rem 1rem 1rem;
   background: color-mix(in srgb, var(--accent) 8%, transparent);
   border: 1px solid var(--accent);
-  border-radius: 0.75rem;
+  border-radius: var(--radius);
 }
 
 .entry-group-selected {
@@ -1626,42 +1581,29 @@ button.tile-main {
   margin-top: 0.75rem;
 }
 
+/* The header is a button: in select mode it selects the group as a whole, otherwise it folds the group up. */
 .entry-group-header {
-  overflow: hidden;
-  font-size: 0.875rem;
+  display: block;
+  width: 100%;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
   font-weight: 600;
+  text-align: left;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* The header is a button: in select mode it selects the group as a whole, otherwise it folds the group up. */
-.entry-group-header-button {
-  display: block;
-  width: 100%;
-  padding: 0.375rem 0.5rem;
-  appearance: none;
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  color: inherit;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-}
-
-.entry-group-header-button:hover,
-.entry-group-header-button:focus-visible,
-.entry-group-selected .entry-group-header-button {
+.entry-group-selected .entry-group-header {
   border-color: var(--accent);
-  outline: none;
 }
 
 .entry-group-carried-by {
   margin-top: 0.5rem;
   color: var(--text-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 
 /* Dialogs (the list picker, the sign in dialog): modals, so they aren't clipped or positioned by the narrow cell or bar
@@ -1672,7 +1614,7 @@ button.tile-main {
   padding: 0;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   color: var(--text);
 }
 
@@ -1696,13 +1638,7 @@ button.tile-main {
 /* A line of small print in a dialog: a hint, or a notice. */
 .dialog-hint {
   margin: 0;
-  font-size: 0.875rem;
-}
-
-.list-choices {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  font-size: var(--text-sm);
 }
 
 /* One row of the list picker: the list's checkbox, and on its right the button that makes it the one-click list. */
@@ -1718,7 +1654,7 @@ button.tile-main {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: 2.5rem;
+  min-height: var(--control-height-lg);
   overflow-wrap: anywhere;
   cursor: pointer;
 }
@@ -1732,11 +1668,8 @@ button.tile-main {
 }
 
 .one-click-choice {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex: none;
-  width: 2rem;
+  width: var(--control-height);
   padding: 0;
 }
 
@@ -1745,13 +1678,16 @@ button.tile-main {
   border-color: var(--accent);
 }
 
-.copies-rows {
+/* The rows of a dialog's list: the owned copies by condition, and the reports of what a change did (which scroll). */
+.dialog-list {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+}
+
+.report-list {
+  max-height: 40vh;
+  overflow-y: auto;
 }
 
 .copies-row {
@@ -1770,7 +1706,7 @@ button.tile-main {
 }
 
 .account-dialog-button {
-  height: 2.5rem;
+  height: var(--control-height-lg);
 }
 
 .account-dialog-form {
@@ -1783,7 +1719,7 @@ button.tile-main {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 /* Overrides the margin and the largest width of .text-input (this has more specificity), so the field fills the dialog. */
@@ -1797,24 +1733,17 @@ button.tile-main {
 }
 
 .account-dialog-links {
-  display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.5rem 1rem;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 .error-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1rem;
   margin-bottom: 1rem;
   padding: 0.75rem;
   background: var(--surface);
   border: 1px solid var(--danger);
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
 }
 
 .error-banner p {
@@ -1822,10 +1751,6 @@ button.tile-main {
 }
 
 .list-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
   gap: 0.5rem 1.5rem;
   margin: 0.5rem 0 1rem;
 }
@@ -1838,15 +1763,7 @@ button.tile-main {
 
 .list-sort span {
   color: var(--text-muted);
-  font-size: 0.875rem;
-}
-
-.collapse-report, .removal-report {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  max-height: 40vh;
-  overflow-y: auto;
+  font-size: var(--text-sm);
 }
 
 .ownership-filter {

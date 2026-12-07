@@ -23,7 +23,7 @@ export function OwnedCopiesDialog({
         <h2 id={titleId} className="dialog-title">
           Owned copies <span className="muted">· {label}</span>
         </h2>
-        <ul className="copies-rows">
+        <ul className="dialog-list">
           {CONDITIONS.map((condition) => {
             const conditionLabel = CONDITION_LABELS[condition];
             return (

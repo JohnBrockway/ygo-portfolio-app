@@ -87,7 +87,7 @@ export function RemoveEntriesDialog({
         Remove from list?
       </h2>
       <p className="dialog-hint">{describeRemoval(entries, groupCount)}</p>
-      <ul className="list-choices removal-report">
+      <ul className="dialog-list report-list">
         {entries.map((listEntry) => {
           const { name, details } = describeEntry(listEntry);
           return (
