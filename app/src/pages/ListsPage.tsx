@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { ListMeta } from "../components/ListMeta";
-import { ListStandardSelect } from "../components/ListStandardSelect";
-import { NameForm } from "../components/NameForm";
-import { SummaryRow } from "../components/SummaryRow";
+import { ListMeta } from "../components/lists/ListMeta";
+import { ListStandardSelect } from "../components/lists/ListStandardSelect";
+import { NameForm } from "../components/common/NameForm";
+import { SummaryRow } from "../components/common/SummaryRow";
 import type { EntryGroup } from "../data/lists/entryGroups";
 import {
   canChangeLists,

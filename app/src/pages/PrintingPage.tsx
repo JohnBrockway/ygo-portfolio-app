@@ -1,9 +1,9 @@
 import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { EditionCells } from "../components/EditionCells";
-import { PrintingArt } from "../components/PrintingArt";
-import { PrintingEditor } from "../components/PrintingEditor";
+import { EditionCells } from "../components/marking/EditionCells";
+import { PrintingArt } from "../components/editMode/PrintingArt";
+import { PrintingEditor } from "../components/editMode/PrintingEditor";
 import { isEditModeOn } from "../data/util/editMode";
 import { getAvailableImages } from "../data/printings/images";
 import { loadMasterData } from "../data/data/masterData";

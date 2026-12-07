@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useParams } from "react-router-dom";
-import { PrintingTile } from "../components/PrintingTile";
+import { PrintingTile } from "../components/tiles/PrintingTile";
 import { setNumberCollator } from "../data/util/collators";
 import {
   buildFoundPrintingsOfSetcode,

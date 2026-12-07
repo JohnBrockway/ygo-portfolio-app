@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useParams } from "react-router-dom";
-import { PrintingTile } from "../components/PrintingTile";
-import { SetMeta } from "../components/SetMeta";
+import { PrintingTile } from "../components/tiles/PrintingTile";
+import { SetMeta } from "../components/sets/SetMeta";
 import { setNumberCollator } from "../data/util/collators";
 import { indexBy } from "../data/util/groupingHelpers";
 import {

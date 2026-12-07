@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useParams } from "react-router-dom";
-import { BinderPool } from "../components/BinderPool";
-import { BinderSpreadStepButton } from "../components/BinderSpreadStepButton";
-import { BinderSpreadView } from "../components/BinderSpreadView";
+import { BinderPool } from "../components/binders/BinderPool";
+import { BinderSpreadStepButton } from "../components/binders/BinderSpreadStepButton";
+import { BinderSpreadView } from "../components/binders/BinderSpreadView";
 import { getPlacedCardsOnPage, groupPlacedCardsByPage } from "../data/binders/binderPlacements";
 import {
   addPageToBinder,

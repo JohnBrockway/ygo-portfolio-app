@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { ListsDevPanel } from "../components/ListsDevPanel";
-import { OverrideExport } from "../components/OverrideExport";
+import { ListsDevPanel } from "../components/lists/ListsDevPanel";
+import { OverrideExport } from "../components/editMode/OverrideExport";
 import { isEditModeOn, setEditModeOn } from "../data/util/editMode";
 
 export function SettingsPage() {

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { ReactNode } from "react";
-import { FilterBar } from "../components/FilterBar";
-import { SetTile } from "../components/SetTile";
+import { FilterBar } from "../components/search/FilterBar";
+import { SetTile } from "../components/sets/SetTile";
 import { getSetGames } from "../data/definitions/games";
 import { loadSets } from "../data/data/masterData";
 import { getRegions } from "../data/util/regions";

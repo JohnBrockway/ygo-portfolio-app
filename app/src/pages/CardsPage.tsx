@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import type { ReactNode } from "react";
-import { CardTile } from "../components/CardTile";
-import { FilterBar } from "../components/FilterBar";
-import { PrintingTile } from "../components/PrintingTile";
+import { CardTile } from "../components/tiles/CardTile";
+import { FilterBar } from "../components/search/FilterBar";
+import { PrintingTile } from "../components/tiles/PrintingTile";
 import { setNumberCollator, titleCollator } from "../data/util/collators";
 import { getGames } from "../data/definitions/games";
 import { indexBy } from "../data/util/groupingHelpers";

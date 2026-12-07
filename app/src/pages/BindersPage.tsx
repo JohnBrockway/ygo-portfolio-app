@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { BinderMeta } from "../components/BinderMeta";
-import { GridSizeInput } from "../components/GridSizeInput";
-import { NameForm } from "../components/NameForm";
-import { SummaryRow } from "../components/SummaryRow";
+import { BinderMeta } from "../components/binders/BinderMeta";
+import { GridSizeInput } from "../components/binders/GridSizeInput";
+import { NameForm } from "../components/common/NameForm";
+import { SummaryRow } from "../components/common/SummaryRow";
 import {
   canChangeBinders,
   createBinder,
