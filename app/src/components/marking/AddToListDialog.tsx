@@ -1,4 +1,3 @@
-import { useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { canChangeLists, changeEntryQuantity, getEntryQuantity, useLiveLists } from "../../data/lists/lists";
 import type { ListsState } from "../../data/lists/lists";
@@ -7,15 +6,15 @@ import type { ListRecord } from "../../data/lists/listsDb";
 import { setOneClickListId, useLiveOneClickList } from "../../data/lists/oneClickList";
 import type { Edition } from "../../data/definitions/types";
 import { OneClickListIcon } from "./OneClickListIcon";
+import { useModalDialog } from "../common/useModalDialog";
 
 // The lists the dialog offers: every list except Owned, which has its own stepper (it holds copies, not on/off).
 function getMenuLists(listsState: ListsState): ListRecord[] {
   return listsState.activeLists.filter((list) => list.id !== OWNED_LIST_ID);
 }
 
-// A modal with one checkbox per list, opened by AddToListButton. Everything that closes it goes through
-// dialog.close(), so the browser handles Escape and returns focus to the button that opened it; onClosed then tells
-// the button to unmount the dialog.
+// A modal with one checkbox per list, opened by AddToListButton, which unmounts it again when onClosed is called (see
+// useModalDialog for how it opens and closes).
 // A checkbox changes once the change has been saved, like the one-click button.
 // Beside each checkbox is a button that makes that list the one the one-click button adds to (OneClickListButton).
 export function AddToListDialog({
@@ -35,21 +34,7 @@ export function AddToListDialog({
   const oneClickList = useLiveOneClickList();
   const canChange = canChangeLists(lists);
   const menuLists = getMenuLists(lists);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-
-  // Opened here, not with the `open` attribute, because only showModal makes it modal. The check is for React's
-  // StrictMode, which runs effects twice in development.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog !== null && !dialog.open) {
-      dialog.showModal();
-    }
-  }, []);
-
-  function closeDialog(): void {
-    dialogRef.current?.close();
-  }
+  const { dialogProps, titleId, closeDialog } = useModalDialog(onClosed);
 
   let createListsHint: ReactNode = null;
   if (menuLists.every((list) => list.builtIn)) {
@@ -57,18 +42,7 @@ export function AddToListDialog({
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="dialog"
-      aria-labelledby={titleId}
-      onClose={onClosed}
-      // A click on the backdrop lands on the dialog element itself; a click inside lands on something within it.
-      onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          closeDialog();
-        }
-      }}
-    >
+    <dialog {...dialogProps}>
       <div className="dialog-body">
         <h2 id={titleId} className="dialog-title">
           Add to list <span className="muted">· {label}</span>

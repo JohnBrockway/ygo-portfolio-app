@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { formatConditionCounts } from "../../data/definitions/conditions";
 import { editionLabel } from "../../data/definitions/editions";
@@ -8,6 +8,7 @@ import { formatCount } from "../../data/util/formatCount";
 import { removeEntries } from "../../data/lists/lists";
 import { getEntryKey, getOwnedCopiesOrThrow, OWNED_LIST_ID } from "../../data/lists/listsDb";
 import type { ListEntryRecord } from "../../data/lists/listsDb";
+import { useModalDialog } from "../common/useModalDialog";
 
 // One line of the list for an entry: its card, then set number (where it is shown), edition and rarity. On Owned the
 // copies are there too, like "×3 (2 NM · 1 LP)", since removing takes all of them off. Where the master data doesn't
@@ -62,22 +63,8 @@ export function RemoveEntriesDialog({
   onRemoved: () => void;
   onClosed: () => void;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
+  const { dialogProps, titleId, closeDialog } = useModalDialog(onClosed);
   const [removing, setRemoving] = useState(false);
-
-  // Opened here, not with the `open` attribute, because only showModal makes it modal. The check is for React's
-  // StrictMode, which runs effects twice in development.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog !== null && !dialog.open) {
-      dialog.showModal();
-    }
-  }, []);
-
-  function closeDialog(): void {
-    dialogRef.current?.close();
-  }
 
   async function handleRemove() {
     setRemoving(true);
@@ -119,18 +106,7 @@ export function RemoveEntriesDialog({
   );
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="dialog"
-      aria-labelledby={titleId}
-      onClose={onClosed}
-      // A click on the backdrop lands on the dialog element itself; a click inside lands on something within it.
-      onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          closeDialog();
-        }
-      }}
-    >
+    <dialog {...dialogProps}>
       <div className="dialog-body">{content}</div>
     </dialog>
   );

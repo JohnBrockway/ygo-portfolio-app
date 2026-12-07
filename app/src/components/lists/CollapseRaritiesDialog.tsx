@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { editionLabel } from "../../data/definitions/editions";
 import type { RecordWithFoundPrinting } from "../../data/masterData/foundPrintings";
@@ -7,6 +7,7 @@ import { formatCount } from "../../data/util/formatCount";
 import { setEntriesGroups } from "../../data/lists/lists";
 import type { ListEntryRecord } from "../../data/lists/listsDb";
 import type { RarityCollapse, RarityGroupChange } from "../../data/lists/rarityCollapse";
+import { useModalDialog } from "../common/useModalDialog";
 
 // The rarity a member of a group is shown by, or its printing id where the master data doesn't have it.
 function getRarityText({ record, found }: RecordWithFoundPrinting<ListEntryRecord>): string {
@@ -48,8 +49,7 @@ function describeCollapse({ changes }: RarityCollapse): string {
 }
 
 // A modal that reports what collapsing rarities did (opened by CollapseRaritiesButton, which has already saved it), or
-// that there was nothing to collapse. Everything that closes it goes through dialog.close(), so the browser handles
-// Escape and returns focus to the button; onClosed then tells the button to unmount the dialog.
+// that there was nothing to collapse. onClosed tells the button to unmount the dialog (see useModalDialog).
 // The three ways out of a result: "Keep" accepts it, "Review groups" closes the dialog and hands the groups' ids to
 // onReview (for the page to open them), and "Undo" saves the opposite change (collapse.undoAssignments), which puts every
 // entry back in the group it was in before, and closes the dialog once that is saved. After a failed undo the dialog
@@ -67,22 +67,8 @@ export function CollapseRaritiesDialog({
   onReview: (groupIds: readonly string[]) => void;
   onClosed: () => void;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
+  const { dialogProps, titleId, closeDialog } = useModalDialog(onClosed);
   const [undoing, setUndoing] = useState(false);
-
-  // Opened here, not with the `open` attribute, because only showModal makes it modal. The check is for React's
-  // StrictMode, which runs effects twice in development.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog !== null && !dialog.open) {
-      dialog.showModal();
-    }
-  }, []);
-
-  function closeDialog(): void {
-    dialogRef.current?.close();
-  }
 
   function handleReview() {
     onReview(collapse.changes.map((change) => change.groupId));
@@ -160,18 +146,7 @@ export function CollapseRaritiesDialog({
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="dialog"
-      aria-labelledby={titleId}
-      onClose={onClosed}
-      // A click on the backdrop lands on the dialog element itself; a click inside lands on something within it.
-      onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          closeDialog();
-        }
-      }}
-    >
+    <dialog {...dialogProps}>
       <div className="dialog-body">{content}</div>
     </dialog>
   );
