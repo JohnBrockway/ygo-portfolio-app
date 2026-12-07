@@ -67,14 +67,6 @@ export function GroupTile({
     tiles.map(({ record, found }) => (found === null ? null : printingDescription(found, record.edition))),
   );
 
-  let setNumberTag: ReactNode = null;
-  if (sharedSetNumber !== null) {
-    setNumberTag = <span className="tag">{sharedSetNumber}</span>;
-  }
-  let regionTag: ReactNode = null;
-  if (sharedRegion !== null) {
-    regionTag = <RegionTag region={sharedRegion} />;
-  }
   let printingTextRow: ReactNode = null;
   if (sharedPrintingText !== null) {
     printingTextRow = (
@@ -94,8 +86,12 @@ export function GroupTile({
         stackBadge={<GroupStackBadge />}
       >
         <div className="tile-meta">
-          {setNumberTag}
-          {regionTag}
+          {sharedSetNumber === null
+            ? null
+            : <span className="tag">{sharedSetNumber}</span>}
+          {sharedRegion === null
+            ? null
+            : <RegionTag region={sharedRegion} />}
         </div>
         {printingTextRow}
       </TileLayout>

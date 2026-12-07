@@ -40,11 +40,8 @@ export function PrintingTile({
     footer = <EditionSteppers found={found} />;
   }
 
-  let setNumberTag: ReactNode = null;
   const shownSetNumber = getShownSetNumber(setcode);
-  if (shownSetNumber !== null) {
-    setNumberTag = <span className="tag">{shownSetNumber}</span>;
-  }
+  const setNumberTag: ReactNode = shownSetNumber === null ? null : <span className="tag">{shownSetNumber}</span>;
 
   return (
     <Tile

@@ -28,11 +28,9 @@ export function BinderCardCompact({ binderCard }: { binderCard: BinderCardWithPr
     image = <img className="compact-card-image" src={imageUrl} alt="" loading="lazy" />;
   }
 
-  let setNumber: ReactNode = null;
   const shownSetNumber = getShownSetNumber(setcode);
-  if (shownSetNumber !== null) {
-    setNumber = <div className="compact-card-set-number">{shownSetNumber}</div>;
-  }
+  const setNumber: ReactNode =
+    shownSetNumber === null ? null : <div className="compact-card-set-number">{shownSetNumber}</div>;
 
   return (
     <div className="compact-card">
