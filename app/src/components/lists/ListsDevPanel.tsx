@@ -53,7 +53,7 @@ export function ListsDevPanel() {
           <p className="muted">
             Entries: {entryCount} ({dirtyEntryCount} unsynced)
           </p>
-          <ul>
+          <ul className="bullet-list">
             {data.lists.map((list) => (
               <li key={list.id}>
                 {list.name} ({list.id}
@@ -63,7 +63,9 @@ export function ListsDevPanel() {
           </ul>
         </>
       ) : null}
-      <button onClick={handleClear}>Clear local lists</button>
+      <button type="button" className="action-button" onClick={handleClear}>
+        Clear local lists
+      </button>
     </section>
   );
 }

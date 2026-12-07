@@ -41,7 +41,7 @@ export function AddListButtons({ binderId, changesDisabled }: { binderId: string
   return (
     <div className="binder-add-list">
       <select
-        className="binder-add-list-select"
+        className="select-input"
         aria-label="List to add to this binder"
         value={chosenList === null ? "" : chosenList.id}
         disabled={listsDisabled}

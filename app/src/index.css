@@ -35,6 +35,14 @@
   --nav-height: 3.5rem;
   --sidebar-width: 12rem;
 
+  --radius: 0.5rem;
+  --radius-sm: 0.375rem;
+  --control-height: 2rem;
+  --control-height-sm: 1.75rem;
+  --control-height-lg: 2.5rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.75rem;
+
   --danger: #f7768e;
   --heart: #f7768e;
 
@@ -68,8 +76,60 @@ a {
   color: var(--text-muted);
 }
 
-/* Layout, phone first: navigation is a bar fixed to the bottom of the screen. */
+/* Buttons start out plain: the classes below (.action-button and the rest) say how each kind looks. */
+button {
+  padding: 0;
+  appearance: none;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
 
+button:disabled,
+select:disabled {
+  cursor: default;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bullet-list {
+  margin: 1rem 0;
+  padding-left: 2.5rem;
+  list-style: disc;
+}
+
+/* Boxes that put what is in them in the middle: buttons with an icon, the navigation links. */
+.nav-link,
+.open-button,
+.icon-button,
+.corner-remove-button,
+.binder-add-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Rows of things that wrap onto further lines when they don't fit. */
+.row-heading,
+.row-meta,
+.row-actions,
+.filter-toggles,
+.inline-form,
+.grid-size-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Layout, phone first: navigation is a bar fixed to the bottom of the screen. */
 .nav {
   position: fixed;
   right: 0;
@@ -87,34 +147,18 @@ a {
 
 .nav-link {
   flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   min-height: var(--nav-height);
   color: var(--text-muted);
   text-decoration: none;
 }
 
-.nav-link.active {
-  color: var(--accent);
-}
-
-/* Search (see AppShell and GoToCardSearchBar). On a phone the search bar is a panel just above the bottom bar, hidden
-   until the Search button in the bar opens it. The button is a button, not a link, so undo how a button looks. */
-
-.nav-search-toggle {
-  appearance: none;
-  padding: 0;
-  background: none;
-  border: none;
-  font: inherit;
-  cursor: pointer;
-}
-
+.nav-link.active,
 .nav-search-toggle[aria-expanded="true"] {
   color: var(--accent);
 }
 
+/* Search (see AppShell and GoToCardSearchBar). On a phone the search bar is a panel just above the bottom bar, hidden
+   until the Search button in the bar opens it. */
 .nav-search {
   position: absolute;
   right: 0;
@@ -137,15 +181,19 @@ a {
 
 /* The account control (see AccountControl): who is signed in, and the sign in or sign out button. On a phone it is one
    more item at the end of the bottom bar, with just the button (the name is hidden; the email and user id are in the
-   tooltip). A failed sign in or sign out is shown just above the bar, since there is no room for it in the bar. */
-
-.account {
-  position: relative;
+   tooltip). A failed sign in or sign out is shown just above the bar, since there is no room for it in the bar. The sync
+   indicator (see SyncIndicator) next to it has the same spacing, so the two line up in the nav. */
+.account,
+.sync-indicator {
   display: flex;
   flex: none;
   align-items: center;
   padding: 0 0.5rem;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
+}
+
+.account {
+  position: relative;
 }
 
 .account-name {
@@ -163,18 +211,10 @@ a {
   padding: 0.5rem 0.75rem;
   background: var(--surface);
   border: 1px solid var(--danger);
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   color: var(--danger);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   overflow-wrap: anywhere;
-}
-
-.sync-indicator {
-  display: flex;
-  flex: none;
-  align-items: center;
-  padding: 0 0.5rem;
-  font-size: 0.875rem;
 }
 
 .sync-indicator-note {
@@ -191,7 +231,6 @@ a {
 }
 
 /* Wider screens: navigation becomes a sidebar on the left. */
-
 @media (min-width: 800px) {
   .shell {
     display: grid;
@@ -243,15 +282,21 @@ a {
     display: none;
   }
 
-  /* In the sidebar the account control sits at the bottom, under the links: the name, then the button, and a failure
-     above them in the flow of the sidebar instead of floating. */
-  .account {
-    position: static;
+  /* The account control and the sync indicator sit at the bottom, under the links, with the same side padding: the name,
+     then the button, and a failure above them in the flow of the sidebar instead of floating. */
+  .account,
+  .sync-indicator,
+  .sync-indicator-wide-only {
+    display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 0.5rem;
+    padding: 0.5rem 1.5rem 0;
+  }
+
+  .account {
+    position: static;
     margin-top: auto;
-    padding: 0.75rem 1.5rem 0;
   }
 
   .account-name {
@@ -265,20 +310,7 @@ a {
     position: static;
     width: auto;
     max-width: none;
-    font-size: 0.75rem;
-  }
-
-    /* Under the account control in the sidebar, with the same side padding, so the button and the note line up with it. */
-  .sync-indicator,
-  .sync-indicator-wide-only {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    padding: 0.5rem 1.5rem 0;
-  }
-
-  .sync-indicator .action-button {
-    height: 2rem;
+    font-size: var(--text-xs);
   }
 
   .content {
@@ -286,27 +318,14 @@ a {
   }
 }
 
-/* Lists of rows (sets, printings) */
-
+/* Lists of rows (the lists and the binders) */
 .row-list {
-  margin: 1rem 0 0;
-  padding: 0;
-  list-style: none;
+  margin-top: 1rem;
 }
 
 .row {
-  display: block;
   padding: 0.75rem 0;
   border-bottom: 1px solid var(--border);
-  color: inherit;
-  text-decoration: none;
-}
-
-.row-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.5rem;
 }
 
 .row-title {
@@ -314,32 +333,21 @@ a {
 }
 
 .row-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.75rem;
   color: var(--text-muted);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 .list-standard-field {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
   margin-top: 0.5rem;
-}
-
-.list-standard-field span {
-  color: var(--text-muted);
-  font-size: 0.875rem;
 }
 
 .row-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
   margin-top: 0.5rem;
+}
+
+.filter-toggles {
+  margin: 0.5rem 0 1rem;
 }
 
 .row .inline-form {
@@ -349,33 +357,193 @@ a {
 .tag {
   padding: 0 0.4rem;
   border: 1px solid var(--border);
-  border-radius: 0.25rem;
-  font-size: 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
 }
 
-/* Filter bar (sets, later printings and cards) */
+/* Text boxes (the search box of a page is one that is as wide as the page) and dropdowns. */
+.text-input,
+.search-bar,
+.select-input {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+}
 
+.text-input,
 .search-bar {
   display: block;
   width: 100%;
-  margin: 1rem 0 0;
-  padding: 0.6rem 0.75rem;
+  max-width: 24rem;
+  margin: 0.25rem 0 0.5rem;
+  padding: 0.4rem 0.6rem;
   appearance: none;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  color: var(--text);
-  font: inherit;
-  font-size: 1rem;
 }
 
+.text-input::placeholder,
 .search-bar::placeholder {
   color: var(--text-muted);
 }
 
+.text-input:focus,
 .search-bar:focus {
   outline: none;
   border-color: var(--accent);
+}
+
+.search-bar {
+  max-width: none;
+  margin: 1rem 0 0;
+  padding: 0.6rem 0.75rem;
+}
+
+.select-input {
+  min-width: 0;
+  max-width: 100%;
+  height: var(--control-height);
+  padding: 0 0.5rem;
+  cursor: pointer;
+}
+
+/* The dropdown of lists to add to a binder (see AddListButtons) takes the room that its button leaves. */
+.binder-add-list .select-input {
+  flex: 0 1 12rem;
+}
+
+/* Buttons. .action-button is the standard bordered one; the others are what is different about a kind of button. */
+.action-button {
+  height: var(--control-height);
+  padding: 0 0.75rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  line-height: 1;
+}
+
+.icon-button {
+  width: var(--control-height-lg);
+  height: var(--control-height-lg);
+  padding: 0;
+}
+
+/* Bordered controls light up when hovered or focused with the keyboard, and dim while they are disabled. :where keeps the
+   specificity of the control's class out of it, so that a rule for one control can still override these. */
+:where(.action-button, .select-input, .binder-add-pages):is(:enabled:hover, :focus-visible) {
+  border-color: var(--accent);
+  outline: none;
+}
+
+:where(.action-button, .select-input, .binder-add-pages, .corner-remove-button, .link-button):disabled {
+  opacity: 0.4;
+}
+
+.open-button {
+  flex: 0 1 12rem;
+  height: var(--control-height-lg);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.open-button:is(:hover, :focus-visible) {
+  border-color: var(--text);
+}
+
+/* A button that looks like a link, for the small secondary actions in a dialog (back, forgot password, ...). */
+.link-button {
+  align-self: flex-start; /* in a column of stretched children, a link keeps the width of its text */
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.link-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A round trash button on the corner of what it removes. */
+.corner-remove-button {
+  position: absolute;
+  top: -0.75rem;
+  right: -0.75rem;
+  z-index: 10;
+  width: 2rem;
+  height: 2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--text-muted);
+}
+
+.corner-remove-button:is(:enabled:hover, :focus-visible) {
+  border-color: var(--danger);
+  color: var(--danger);
+  outline: none;
+}
+
+/* The dashed button that adds pages at the end of a binder, in one of two shapes (see BinderSpreadView).
+   - ghost: fills the empty right half of a two-page spread whose last page is on its own, as big as a page would be.
+   - strip: a narrow, full-height strip just outside the right edge of the last page. */
+.binder-add-pages {
+  padding: 0;
+  background: transparent;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+}
+
+.binder-add-pages:is(:enabled:hover, :focus-visible) {
+  color: var(--text);
+}
+
+/* The on/off buttons that filter a page (see FilterToggles): the border is the text colour, and a button that is off is dimmed. */
+.filter-toggle {
+  min-width: 3.5rem;
+  border-color: currentColor;
+}
+
+.filter-toggle[aria-pressed="false"] {
+  opacity: 0.35;
+}
+
+/* Forms */
+.inline-form {
+  align-items: stretch;
+  margin: 1rem 0 0;
+}
+
+.inline-form .text-input {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+
+.inline-form .action-button {
+  height: auto;
+  min-height: var(--control-height);
+}
+
+.form-error {
+  margin: 0.5rem 0 0;
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+/* Binder grid size in the new binder form: a labelled box for the columns and one for the rows, side by side. */
+.grid-size-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Overrides .inline-form .text-input above (same specificity, so being later in the file is what makes it win). */
+.grid-size-field .text-input {
+  flex: none;
+  width: 3rem;
+  text-align: center;
 }
 
 .search-form {
@@ -393,46 +561,6 @@ a {
 
 .search-form .action-button {
   height: auto;
-}
-
-.filter-toggles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0.5rem 0 1rem;
-}
-
-.filter-toggle {
-  box-sizing: border-box;
-  height: 2rem;
-  padding: 0 0.75rem;
-
-  /* Centre the label horizontally and vertically. */
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  font: inherit; /* must come before line-height, because it resets it */
-  line-height: 1;
-
-  color: inherit;
-  background: transparent;
-  border: 1px solid currentColor;
-  border-radius: 0.5rem;
-  appearance: none;
-  cursor: pointer;
-}
-
-.filter-toggle-off {
-  opacity: 0.35;
-}
-
-/* Region toggles: short region codes, so every button is the same width and the code is in capitals. */
-.region-toggle {
-  width: 3.5rem;
-  padding: 0;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 .tile-grid {
@@ -577,7 +705,6 @@ button.tile-main {
 }
 
 /* Card detail page: hero image, with a row of small images to choose between a card's images. */
-
 .card-hero {
   display: flex;
   justify-content: center;
@@ -631,7 +758,6 @@ button.tile-main {
 }
 
 /* Printing page: the art a verified printing shows. */
-
 .printing-art {
   display: flex;
   justify-content: center;
@@ -649,7 +775,6 @@ button.tile-main {
 }
 
 /* Edit mode: choosing which of the card's images a printing shows. */
-
 .art-choices {
   display: flex;
   flex-wrap: wrap;
@@ -691,207 +816,11 @@ button.tile-main {
   object-fit: contain;
 }
 
-.text-input {
-  display: block;
-  width: 100%;
-  max-width: 24rem;
-  margin: 0.25rem 0 0.5rem;
-  padding: 0.4rem 0.6rem;
-  appearance: none;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  color: var(--text);
-  font: inherit;
-}
-
-.text-input:focus {
-  outline: none;
-  border-color: var(--accent);
-}
-
-.select-input {
-  min-width: 0;
-  max-width: 100%;
-  height: 2rem;
-  padding: 0 0.5rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-}
-
-.select-input:hover,
-.select-input:focus-visible {
-  border-color: var(--accent);
-  outline: none;
-}
-
-.select-input:disabled {
-  border-color: var(--border);
-  opacity: 0.4;
-  cursor: default;
-}
-
-.action-button {
-  height: 2rem;
-  padding: 0 0.75rem;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  color: inherit;
-  font: inherit;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.action-button:hover,
-.action-button:focus-visible {
-  border-color: var(--accent);
-  outline: none;
-}
-
-.action-button:disabled {
-  border-color: var(--border);
-  opacity: 0.4;
-  cursor: default;
-}
-
-/* A button that looks like a link, for the small secondary actions in a dialog (back, forgot password, ...). */
-.link-button {
-  align-self: flex-start; /* in a column of stretched children, a link keeps the width of its text */
-  padding: 0;
-  appearance: none;
-  background: none;
-  border: none;
-  color: var(--accent);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.link-button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.link-button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.open-button {
-  display: flex;
-  flex: 0 1 12rem;
-  align-items: center;
-  justify-content: center;
-  height: 2.5rem;
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--bg);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.open-button:hover,
-.open-button:focus-visible {
-  border-color: var(--text);
-}
-
-.icon-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  padding: 0;
-}
-
-.corner-remove-button {
-  position: absolute;
-  top: -0.75rem;
-  right: -0.75rem;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.corner-remove-button:hover,
-.corner-remove-button:focus-visible {
-  border-color: var(--danger);
-  color: var(--danger);
-  outline: none;
-}
-
-.corner-remove-button:disabled {
-  border-color: var(--border);
-  color: var(--text-muted);
-  opacity: 0.4;
-  cursor: default;
-}
-
-.inline-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1rem 0 0;
-}
-
-.inline-form .text-input {
-  flex: 1 1 12rem;
-  margin: 0;
-}
-
-.inline-form .action-button {
-  height: auto;
-  min-height: 2rem;
-}
-
-.form-error {
-  margin: 0.5rem 0 0;
-  color: var(--danger);
-  font-size: 0.875rem;
-}
-
-/* Binder grid size in the new binder form: a labelled box for the columns and one for the rows, side by side. */
-
-.grid-size-fields {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-}
-
-.grid-size-field {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-/* Overrides .inline-form .text-input above (same specificity, so being later in the file is what makes it win). */
-.grid-size-field .text-input {
-  flex: none;
-  width: 3rem;
-  text-align: center;
-}
-
 /* Binder page, whole screen: 2 panes within, the page itself does not scroll. The panes are direct children of this, and
    share the room left under the title 3 : 1 (see .binder-pages-pane and .binder-pool). The pages pane fits its pages into
    its height and does not scroll; the pool pane scrolls. The height is the viewport minus the padding
    of .content, and on a phone also minus the navigation bar along the bottom. An error banner above (see AppShell) is not counted,
    so while one is shown the page scrolls a little. */
-
 .binder-detail {
   display: flex;
   flex-direction: column;
@@ -915,7 +844,6 @@ button.tile-main {
 
    The pane is a size container, so that the pages can be sized from its height (see .binder-spread), and its padding keeps
    them off the edges of the pane. It does not scroll. */
-
 .binder-pages-pane {
   --binder-strip-width: 2.5rem;
   --binder-strip-gap: 1rem;
@@ -953,7 +881,6 @@ button.tile-main {
    3 / 4 as wide (a slot's shape), and add the page's extra width back on. BinderSpreadView sets --binder-columns and
    --binder-rows on the spread for this. The page frame's measurements are variables so that .binder-page and this
    sum can't disagree. */
-
 .binder-spread {
   --binder-page-gap: 0.5rem;
   --binder-page-padding: 0.5rem;
@@ -1011,36 +938,6 @@ button.tile-main {
 /* After .binder-page-number-right, because it replaces its left. */
 .binder-page-number-past-strip {
   left: calc(100% + var(--binder-strip-gap) + var(--binder-strip-width) + 0.5rem);
-}
-
-/* The button that adds pages at the end of the binder: a dashed outline with a plus in it, in one of two shapes (see
-   BinderSpreadView).
-   - ghost: fills the empty right half of a two-page spread whose last page is on its own, as big as a page would be.
-   - strip: a narrow, full-height strip just outside the right edge of the last page. */
-.binder-add-pages {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  background: transparent;
-  border: 2px dashed var(--border);
-  border-radius: 0.5rem;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.binder-add-pages:hover,
-.binder-add-pages:focus-visible {
-  border-color: var(--accent);
-  color: var(--text);
-  outline: none;
-}
-
-.binder-add-pages:disabled {
-  border-color: var(--border);
-  color: var(--text-muted);
-  opacity: 0.4;
-  cursor: default;
 }
 
 .binder-add-pages-ghost {
@@ -1126,7 +1023,6 @@ button.tile-main {
    - narrower than 7rem: the name on one line, cut short, and the set number;
    - from 7rem: the name on up to two lines;
    - from 11rem: also the printing and edition. */
-
 .compact-card {
   position: relative;
   container-type: inline-size;
@@ -1208,7 +1104,6 @@ button.tile-main {
 }
 
 /* Binder page: the card pool, the bottom pane under the pages. */
-
 .binder-pool {
   display: flex;
   flex: 1 1 0;
@@ -1258,31 +1153,6 @@ button.tile-main {
   gap: 0.5rem;
   min-width: 0;
   max-width: 100%;
-}
-
-.binder-add-list-select {
-  flex: 0 1 12rem;
-  min-width: 0;
-  height: 2rem;
-  padding: 0 0.5rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-}
-
-.binder-add-list-select:hover,
-.binder-add-list-select:focus-visible {
-  border-color: var(--accent);
-  outline: none;
-}
-
-.binder-add-list-select:disabled {
-  border-color: var(--border);
-  opacity: 0.4;
-  cursor: default;
 }
 
 /* The pool's grid of cards: .tile-grid, with smaller cards than the tiles of the pages have (the pool holds many cards in
@@ -1398,7 +1268,6 @@ button.tile-main {
 
 /* Tile image made of several images stacked like a pile of cards (see ImageStack). It reuses the .tile-image box;
    the area sits inside it where the box's 0.5rem padding would be, and ImageStack places each image in it. */
-
 .tile-stack {
   position: relative;
 }
@@ -1718,7 +1587,6 @@ button.tile-main {
 }
 
 /* Printing page: a grid of panels, one per printing. Unlike a tile a panel isn't a link, so it can hold controls. */
-
 .panel-grid {
   --panel-width: 20rem;
 

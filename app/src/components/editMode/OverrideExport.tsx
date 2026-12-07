@@ -62,7 +62,7 @@ export function OverrideExport() {
       {build.problems.length > 0 ? (
         <>
           <p>Fix these before exporting:</p>
-          <ul>
+          <ul className="bullet-list">
             {build.problems.map((problem) => (
               <li key={problem}>{problem}</li>
             ))}
@@ -70,7 +70,7 @@ export function OverrideExport() {
         </>
       ) : null}
       {build.warnings.length > 0 ? (
-        <ul className="muted">
+        <ul className="muted bullet-list">
           {build.warnings.map((warning) => (
             <li key={warning}>{warning}</li>
           ))}
