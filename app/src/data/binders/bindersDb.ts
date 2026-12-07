@@ -5,13 +5,13 @@ import {
   changedRecord,
   compareByOrder,
   countDirtyRecords,
+  createNamedRecord,
   createTrackedStore,
-  findNameProblem,
   getDirtyRecords,
   getLiveRecordOrThrow,
-  getNextOrder,
   makeRecordId,
   markRecordsSynced,
+  renameNamedRecord,
 } from "../storage/recordConventions";
 import type { RecordSaveResult, RemoteRecord } from "../storage/recordConventions";
 import type { Edition } from "../definitions/types";
@@ -186,35 +186,23 @@ function throwIfGridSizeInvalid(columns: number, rows: number): void {
 export async function createBinderInDatabase(name: string, columns: number, rows: number): Promise<BinderSaveResult> {
   throwIfGridSizeInvalid(columns, rows);
   const connection = await getBindersConnection();
-  return connection.runTransaction([BINDERS_STORE], "readwrite", async (tx): Promise<BinderSaveResult> => {
-    const store = tx.objectStore(BINDERS_STORE);
-    const existingBinders: BinderRecord[] = await requestToPromise(store.getAll());
-
-    const trimmedName = name.trim();
-    const nameProblem = findNameProblem(
-      trimmedName,
-      existingBinders.filter((existing) => !existing.deleted),
-    );
-    if (nameProblem !== null) {
-      return { status: "invalid-name", record: null, nameProblem };
-    }
-
-    const now = Date.now();
-    const binder: BinderRecord = {
-      id: makeRecordId(),
-      name: trimmedName,
-      order: getNextOrder(existingBinders),
-      columns,
-      rows,
-      pageIds: Array.from({ length: INITIAL_PAGE_COUNT }, () => makeRecordId()),
-      deleted: false,
-      createdAt: now,
-      updatedAt: now,
-      dirty: 1,
-    };
-    await requestToPromise(store.add(binder));
-    return { status: "saved", record: binder, nameProblem: null };
-  });
+  return connection.runTransaction([BINDERS_STORE], "readwrite", (tx) =>
+    createNamedRecord<BinderRecord>(tx.objectStore(BINDERS_STORE), name, (trimmedName, order) => {
+      const now = Date.now();
+      return {
+        id: makeRecordId(),
+        name: trimmedName,
+        order,
+        columns,
+        rows,
+        pageIds: Array.from({ length: INITIAL_PAGE_COUNT }, () => makeRecordId()),
+        deleted: false,
+        createdAt: now,
+        updatedAt: now,
+        dirty: 1,
+      };
+    }),
+  );
 }
 
 // Renames a binder. Checked like createBinderInDatabase, against the other binders that are in the database right now.
@@ -225,23 +213,7 @@ export async function renameBinderInDatabase(binderId: string, name: string): Pr
   return connection.runTransaction([BINDERS_STORE], "readwrite", async (tx): Promise<BinderSaveResult> => {
     const store = tx.objectStore(BINDERS_STORE);
     const binder = await getLiveBinderOrThrow(store, binderId);
-    const existingBinders: BinderRecord[] = await requestToPromise(store.getAll());
-
-    const trimmedName = name.trim();
-    const nameProblem = findNameProblem(
-      trimmedName,
-      existingBinders.filter((existing) => existing.id !== binderId && !existing.deleted),
-    );
-    if (nameProblem !== null) {
-      return { status: "invalid-name", record: null, nameProblem };
-    }
-    if (trimmedName === binder.name) {
-      return { status: "saved", record: binder, nameProblem: null };
-    }
-
-    const renamedBinder = changedRecord(binder, { name: trimmedName }, Date.now());
-    await requestToPromise(store.put(renamedBinder));
-    return { status: "saved", record: renamedBinder, nameProblem: null };
+    return renameNamedRecord(store, binder, name);
   });
 }
 

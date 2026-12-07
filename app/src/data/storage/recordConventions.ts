@@ -3,7 +3,8 @@ import { requestToPromise } from "./indexedDb";
 // What lists (listsDb.ts) and binders (bindersDb.ts) do the same way, so the two files differ only where the data does:
 // - Tracked records: every record carries `updatedAt` and `dirty`, and every change goes through changedRecord.
 // - Deleted records stay in the database as tombstones until synced, so reads must skip them (getLiveRecordOrThrow).
-// - Named records (lists, binders) have unique names, an order, and report saves the same way (RecordSaveResult).
+// - Named records (lists, binders) have unique names, an order, and report saves the same way (RecordSaveResult). They
+//   are created and renamed the same way too (createNamedRecord, renameNamedRecord).
 // - Syncing: the dirty records are read, marked as synced and merged with the cloud's copies the same way
 //   (getDirtyRecords, countDirtyRecords, markRecordsSynced, applyRemoteRecords).
 
@@ -201,3 +202,58 @@ export const NOT_SAVED: RecordSaveResult<never> = { status: "failed", record: nu
 // For the layer that keeps memory: a change that was saved but has no record to report (anything except creating or
 // renaming a named record).
 export const SAVED_WITHOUT_RECORD: RecordSaveResult<never> = { status: "saved", record: null, nameProblem: null };
+
+// Adds a named record to the store, after the existing ones. The name is checked against the records that are in the
+// store right now, so call this inside the transaction that includes the store: two tabs can't both create the same
+// name then. `makeRecord` builds the record from the trimmed name and the order it gets; the record it returns is
+// added as it is. A refused name is not a failure of the database: it resolves with "invalid-name" and the reason,
+// and nothing is saved.
+export async function createNamedRecord<T extends { name: string; order: number; deleted: boolean }>(
+  store: IDBObjectStore,
+  name: string,
+  makeRecord: (trimmedName: string, order: number) => T,
+): Promise<RecordSaveResult<T>> {
+  const existingRecords: T[] = await requestToPromise(store.getAll());
+
+  const trimmedName = name.trim();
+  // A deleted record no longer holds its name.
+  const nameProblem = findNameProblem(
+    trimmedName,
+    existingRecords.filter((existing) => !existing.deleted),
+  );
+  if (nameProblem !== null) {
+    return { status: "invalid-name", record: null, nameProblem };
+  }
+
+  const record = makeRecord(trimmedName, getNextOrder(existingRecords));
+  await requestToPromise(store.add(record));
+  return { status: "saved", record, nameProblem: null };
+}
+
+// Renames a named record. `record` is what the caller has just read from the store (inside the same transaction, as for
+// createNamedRecord), after checking that it exists and may be renamed. The name is checked against the other records
+// that are in the store right now. Giving the record the name it already has resolves as saved without writing.
+export async function renameNamedRecord<T extends TrackedRecord & { id: string; name: string; deleted: boolean }>(
+  store: IDBObjectStore,
+  record: T,
+  name: string,
+): Promise<RecordSaveResult<T>> {
+  const existingRecords: T[] = await requestToPromise(store.getAll());
+
+  const trimmedName = name.trim();
+  const nameProblem = findNameProblem(
+    trimmedName,
+    existingRecords.filter((existing) => existing.id !== record.id && !existing.deleted),
+  );
+  if (nameProblem !== null) {
+    return { status: "invalid-name", record: null, nameProblem };
+  }
+  if (trimmedName === record.name) {
+    return { status: "saved", record, nameProblem: null };
+  }
+
+  // TypeScript can't see that { name } is a valid change to any T that has a name.
+  const renamedRecord = changedRecord(record, { name: trimmedName } as Partial<T>, Date.now());
+  await requestToPromise(store.put(renamedRecord));
+  return { status: "saved", record: renamedRecord, nameProblem: null };
+}

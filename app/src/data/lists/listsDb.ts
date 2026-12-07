@@ -7,13 +7,13 @@ import {
   changedRecord,
   compareByOrder,
   countDirtyRecords,
+  createNamedRecord,
   createTrackedStore,
-  findNameProblem,
   getDirtyRecords,
   getLiveRecordOrThrow,
-  getNextOrder,
   makeRecordId,
   markRecordsSynced,
+  renameNamedRecord,
 } from "../storage/recordConventions";
 import type { RecordSaveResult, RemoteRecord } from "../storage/recordConventions";
 import type { Edition } from "../definitions/types";
@@ -447,36 +447,23 @@ export async function setEntriesGroupsInDatabase(
 // database: it resolves with "invalid-name" and the reason, and nothing is saved.
 export async function createListInDatabase(name: string): Promise<SaveResult> {
   const connection = await getListsConnection();
-  return connection.runTransaction([LISTS_STORE], "readwrite", async (tx): Promise<SaveResult> => {
-    const store = tx.objectStore(LISTS_STORE);
-    const existingLists: ListRecord[] = await requestToPromise(store.getAll());
-
-    const trimmedName = name.trim();
-    // A deleted list no longer holds its name.
-    const nameProblem = findNameProblem(
-      trimmedName,
-      existingLists.filter((existing) => !existing.deleted),
-    );
-    if (nameProblem !== null) {
-      return { status: "invalid-name", record: null, nameProblem };
-    }
-
-    const now = Date.now();
-    const list: ListRecord = {
-      id: makeRecordId(),
-      name: trimmedName,
-      order: getNextOrder(existingLists),
-      builtIn: false,
-      minimumCondition: DEFAULT_CONDITION,
-      deleted: false,
-      createdAt: now,
-      updatedAt: now,
-      // Unlike the seeded built-in lists, this exists on this device only, so it still has to be synced.
-      dirty: 1,
-    };
-    await requestToPromise(store.add(list));
-    return { status: "saved", record: list, nameProblem: null };
-  });
+  return connection.runTransaction([LISTS_STORE], "readwrite", (tx) =>
+    createNamedRecord<ListRecord>(tx.objectStore(LISTS_STORE), name, (trimmedName, order) => {
+      const now = Date.now();
+      return {
+        id: makeRecordId(),
+        name: trimmedName,
+        order,
+        builtIn: false,
+        minimumCondition: DEFAULT_CONDITION,
+        deleted: false,
+        createdAt: now,
+        updatedAt: now,
+        // Unlike the seeded built-in lists, this exists on this device only, so it still has to be synced.
+        dirty: 1,
+      };
+    }),
+  );
 }
 
 // Renames a user-made list. Checked like createListInDatabase, against the other lists that are in the database right
@@ -487,23 +474,7 @@ export async function renameListInDatabase(listId: string, name: string): Promis
   return connection.runTransaction([LISTS_STORE], "readwrite", async (tx): Promise<SaveResult> => {
     const store = tx.objectStore(LISTS_STORE);
     const list = await getMutableListOrThrow(store, listId);
-    const existingLists: ListRecord[] = await requestToPromise(store.getAll());
-
-    const trimmedName = name.trim();
-    const nameProblem = findNameProblem(
-      trimmedName,
-      existingLists.filter((existing) => existing.id !== listId && !existing.deleted),
-    );
-    if (nameProblem !== null) {
-      return { status: "invalid-name", record: null, nameProblem };
-    }
-    if (trimmedName === list.name) {
-      return { status: "saved", record: list, nameProblem: null };
-    }
-
-    const renamedList = changedRecord(list, { name: trimmedName }, Date.now());
-    await requestToPromise(store.put(renamedList));
-    return { status: "saved", record: renamedList, nameProblem: null };
+    return renameNamedRecord(store, list, name);
   });
 }
 
