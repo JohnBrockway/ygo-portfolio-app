@@ -5,17 +5,20 @@ import { GameToggles } from "./GameToggles";
 import { RegionToggles } from "./RegionToggles";
 import { SearchBar } from "./SearchBar";
 
-type FilterBarProps = {
+// The search bar and the game and region toggles at the top of a page with filters.
+export function FilterBar({
+  filters,
+  searchLabel,
+  games,
+  regions,
+}: {
   // What useFilterParams returned: the search text and switched-off games and regions, and how to change them.
   filters: FilterParams;
   searchLabel: string;
   // Every game and region the page's data has, not only the ones that are on, so a switched-off one keeps its button.
   games: Game[];
   regions: string[];
-};
-
-// The search bar and the game and region toggles at the top of a page with filters.
-export function FilterBar({ filters, searchLabel, games, regions }: FilterBarProps) {
+}) {
   return (
     <>
       <SearchBar value={filters.query} onChange={filters.setSearchQuery} label={searchLabel} />

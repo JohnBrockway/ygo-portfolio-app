@@ -7,7 +7,18 @@ const NAME_PROBLEM_TEXT: Record<NameProblem, (noun: string) => string> = {
   duplicate: (noun) => `A ${noun} with that name already exists.`,
 };
 
-type NameFormProps = {
+// Shared by both renaming and creation functionality, for lists and binders alike.
+export function NameForm({
+  noun,
+  initialName,
+  label,
+  submitText,
+  disabled,
+  save,
+  extraFields,
+  onSaved,
+  onCancel,
+}: {
   // What is being named, as the user knows it: "list", "binder". Used in the messages about the name.
   noun: string;
   initialName: string;
@@ -21,20 +32,7 @@ type NameFormProps = {
   extraFields?: ReactNode;
   onSaved?: () => void;
   onCancel?: () => void;
-};
-
-// Shared by both renaming and creation functionality, for lists and binders alike.
-export function NameForm({
-  noun,
-  initialName,
-  label,
-  submitText,
-  disabled,
-  save,
-  extraFields,
-  onSaved,
-  onCancel,
-}: NameFormProps) {
+}) {
   const [name, setName] = useState(initialName);
   const [nameProblem, setNameProblem] = useState<NameProblem | null>(null);
   const [saving, setSaving] = useState(false);

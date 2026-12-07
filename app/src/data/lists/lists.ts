@@ -159,7 +159,7 @@ function applyEntries(entries: readonly ListEntryRecord[]): void {
 }
 
 // Puts a committed list into memory, in place of memory's copy of the same list if it has one. A deleted list is
-// ignored (like a removed entry in applyEntry), and its entries leave memory with it. Nothing is written to the
+// ignored (like a removed entry in applyEntries), and its entries leave memory with it. Nothing is written to the
 // database here.
 function applyList(list: ListRecord): void {
   const state = listsStore.getState();

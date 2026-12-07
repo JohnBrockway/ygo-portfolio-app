@@ -35,7 +35,7 @@ export function ListStandardSelect({ list, disabled }: { list: ListRecord; disab
     </option>
   ));
 
-    return (
+  return (
     <div className="list-standard-field">
       <select
         className="select-input"

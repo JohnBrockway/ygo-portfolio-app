@@ -165,9 +165,8 @@ function getGroupTitle(tileEntries: readonly [ListTileEntry, ...ListTileEntry[]]
   const firstName = getRecordName(first.tile);
   if (tileEntries.every((entry) => getRecordName(entry.tile) === firstName)) {
     return firstName;
-  } else{
-    return `${firstName} +${tileEntries.length - 1}`;
   }
+  return `${firstName} +${tileEntries.length - 1}`;
 }
 
 // What the header of an open group says covers it: the member that carries it (satisfiedBy, see DemandSatisfaction), by
@@ -582,9 +581,5 @@ export function ListDetailPage() {
     );
   }
 
-  return (
-    <>
-      {content}
-    </>
-  );
+  return content;
 }

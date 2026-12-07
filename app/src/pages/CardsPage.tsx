@@ -18,7 +18,6 @@ import { joinSearchTexts, matchesAllTokensInLowerText, matchesSetNumberAndTitle,
 import type { Card, CardSet, MasterData, SetCode } from "../data/definitions/types";
 import { useFilterParams } from "../data/search/useFilterParams";
 import { useLoadOnMount } from "../data/util/useLoadOnMount";
-import { CARD_SEARCH_LABEL } from "../data/search/cardSearchLabel";
 
 // A setcode prepared for searching, with the card and set it belongs to (needed for the filters, and to build the
 // found printings of its tiles). It always has at least one printing.
@@ -189,13 +188,13 @@ function CardSearch({ data }: { data: MasterData }) {
   // Sorted once per data load, not per keystroke. Copies, so the shared master data isn't reordered.
   const sortedCards = useMemo(
     () => [...data.cards].sort((a, b) => titleCollator.compare(a.title, b.title)),
-    [data]
+    [data],
   );
 
   // Built once per data load, not per keystroke.
   const searchableSetcodes = useMemo(
     () => buildSearchableSetcodes(data.setcodes, cardsById, setsById),
-    [data, cardsById, setsById]
+    [data, cardsById, setsById],
   );
 
   // Regions and games come from the full unfiltered data, so toggling one off never removes its button.
@@ -205,7 +204,7 @@ function CardSearch({ data }: { data: MasterData }) {
   const printingCountsByCardId = useMemo(() => buildPrintingCountsByCardId(data.setcodes), [data]);
   const cardIdsWithUnverifiedPrintings = useMemo(
     () => getCardIdsWithUnverifiedPrintings(data.setcodes),
-    [data]
+    [data],
   );
 
   const cardMatches = useMemo(() => {
@@ -276,7 +275,7 @@ function CardSearch({ data }: { data: MasterData }) {
 
   return (
     <>
-      <FilterBar filters={filters} searchLabel={CARD_SEARCH_LABEL} games={games} regions={regions} />
+      <FilterBar filters={filters} searchLabel="Search all cards by name or set number" games={games} regions={regions} />
       {results}
     </>
   );

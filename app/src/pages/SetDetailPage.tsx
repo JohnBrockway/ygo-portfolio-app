@@ -69,9 +69,5 @@ export function SetDetailPage() {
     content = <SetPrintings data={data} setId={setId} />;
   }
 
-  return (
-    <>
-      {content}
-    </>
-  );
+  return content;
 }

@@ -195,9 +195,5 @@ export function PrintingPage() {
     content = <PrintingDetail key={setcodeId} data={data} setcodeId={setcodeId} />;
   }
 
-  return (
-    <>
-      {content}
-    </>
-  );
+  return content;
 }

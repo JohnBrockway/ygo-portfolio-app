@@ -16,9 +16,8 @@ function submitEmailAction(mode: EmailAuthMode, email: string, password: string)
     return signInWithEmail(email, password);
   } else if (mode === "create-account") {
     return createAccountWithEmail(email, password);
-  } else if (mode === "reset-password") {
-    return sendPasswordReset(email);
   }
+  // mode === "reset-password"
   return sendPasswordReset(email);
 }
 

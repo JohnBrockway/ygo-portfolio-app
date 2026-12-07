@@ -5,7 +5,20 @@ import type { RecordSaveResult } from "../../data/storage/recordConventions";
 import { PencilIcon, TrashIcon } from "./ActionIcons";
 import { NameForm } from "./NameForm";
 
-type SummaryRowProps = {
+// One row of the lists page or the binders page: the name, details, and the buttons to open, rename and delete it.
+export function SummaryRow({
+  noun,
+  name,
+  meta,
+  openTo,
+  builtIn,
+  editable,
+  changesDisabled,
+  deleteConsequence,
+  extraControls,
+  renameRecord,
+  deleteRecord,
+}: {
   // What the row is, as the user knows it: "list", "binder". Used in labels and in the delete confirmation.
   noun: string;
   name: string;
@@ -22,22 +35,7 @@ type SummaryRowProps = {
   extraControls?: ReactNode;
   renameRecord: (name: string) => Promise<RecordSaveResult<unknown>>;
   deleteRecord: () => Promise<unknown>;
-};
-
-// One row of the lists page or the binders page: the name, details, and the buttons to open, rename and delete it.
-export function SummaryRow({
-  noun,
-  name,
-  meta,
-  openTo,
-  builtIn,
-  editable,
-  changesDisabled,
-  deleteConsequence,
-  extraControls,
-  renameRecord,
-  deleteRecord,
-}: SummaryRowProps) {
+}) {
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
