@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { getBinderCardName } from "../../data/binders/binderPlacements";
 import type { BinderCardWithPrinting } from "../../data/binders/binderPlacements";
 import type { BinderRecord } from "../../data/binders/bindersDb";
+import { getRecordName } from "../../data/masterData/foundPrintings";
 import { matchesAllTokensInLowerText, splitQuery } from "../../data/search/search";
 import { AddListButtons } from "./AddListButtons";
 import { BinderPoolCard } from "./BinderPoolCard";
@@ -40,7 +40,7 @@ export function BinderPool({
 
   const unplacedCardTiles = cardTiles.filter((tile) => tile.record.placement === null);
   const shownCardTiles = unplacedCardTiles.filter((tile) =>
-    matchesAllTokensInLowerText(getBinderCardName(tile).toLowerCase(), nameTokens),
+    matchesAllTokensInLowerText(getRecordName(tile).toLowerCase(), nameTokens),
   );
 
   let contents: ReactNode;

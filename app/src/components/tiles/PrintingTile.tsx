@@ -1,28 +1,14 @@
 import type { ReactNode } from "react";
 import type { DemandSatisfaction } from "../../data/lists/demandSatisfaction";
-import { editionLabel } from "../../data/definitions/editions";
 import type { FoundPrinting } from "../../data/masterData/foundPrintings";
 import { getPrintingImageUrl, toImageUrls } from "../../data/masterData/images";
-import { printingName } from "../../data/masterData/printings";
+import { printingDescription } from "../../data/masterData/printings";
 import type { TileSelection } from "./tileSelection";
 import { tileTypeClass } from "./tileTypeClass";
 import type { Edition } from "../../data/definitions/types";
 import { EditionSteppers } from "../marking/EditionSteppers";
 import { Tile } from "./Tile";
 import { TileLayout } from "./TileLayout";
-
-// The text of the second meta row of a printing's tile: the printing's name, then the edition after it for a record that
-// is of a specific edition (edition is not null). It is shared with GroupTile, which shows it when all of a group's
-// members have the same one.
-export function printingDescription(found: FoundPrinting, edition: Edition | null): string {
-  const { printing, setcode } = found;
-
-  let text = printingName(printing, setcode.printings);
-  if (edition !== null) {
-    text += ` · ${editionLabel(edition)}`;
-  }
-  return text;
-}
 
 // The tile for one specific printing: tint, unverified & owned badges, the printing's image, and the card's title,
 // with two meta rows under it: set number and region, then the printing's name. It links to the printing page, or,

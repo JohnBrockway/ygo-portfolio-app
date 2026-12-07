@@ -4,6 +4,7 @@ import type { RecordWithFoundPrinting } from "../masterData/foundPrintings";
 import { getEntryKey } from "./listsDb";
 import type { GroupAssignment, ListEntryRecord } from "./listsDb";
 import { cleanLabel } from "../masterData/printings";
+import { indexBy } from "../util/groupingHelpers";
 
 // Collapsing rarities: putting the entries of a list that are the same printing in the same artwork, and differ only by
 // rarity, into groups. This file works out what that would change; saving it is up to the caller (see setEntriesGroups).
@@ -104,9 +105,7 @@ export function planRarityCollapse(
   entries: readonly RecordWithFoundPrinting<ListEntryRecord>[],
   groups: readonly EntryGroup[],
 ): RarityCollapse {
-  const entriesByKey = new Map(
-    entries.map((entry): [string, RecordWithFoundPrinting<ListEntryRecord>] => [getEntryKey(entry.record), entry]),
-  );
+  const entriesByKey = indexBy(entries, (entry) => getEntryKey(entry.record));
   const liveGroupIds = new Set(groups.map((group) => group.groupId));
 
   const groupsByMatchKey = new Map<string, { group: EntryGroup; members: RecordWithFoundPrinting<ListEntryRecord>[] }>();

@@ -32,6 +32,8 @@ import type { ListEntryRecord } from "../data/lists/listsDb";
 import { loadMasterData } from "../data/masterData/masterData";
 import { printingName } from "../data/masterData/printings";
 import { getRegions } from "../data/masterData/regions";
+import { indexBy } from "../data/util/groupingHelpers";
+import { toggleInSet } from "../data/util/toggleInSet";
 import { joinSearchTexts, matchesAllTokensInLowerText, splitQuery } from "../data/search/search";
 import type { TileSelection } from "../components/tiles/tileSelection";
 import type { MasterData } from "../data/definitions/types";
@@ -133,7 +135,7 @@ function buildListDisplayItems(
   tileEntries: readonly ListTileEntry[],
   groups: readonly EntryGroup[],
 ): ListDisplayItem[] {
-  const groupsById = new Map(groups.map((group): [string, EntryGroup] => [group.groupId, group]));
+  const groupsById = indexBy(groups, (group) => group.groupId);
   const itemsByGroupId = new Map<string, ListDisplayItem>();
   const items: ListDisplayItem[] = [];
   for (const tileEntry of tileEntries) {
@@ -153,11 +155,6 @@ function buildListDisplayItems(
     }
   }
   return items;
-}
-
-// What tells an entry apart from the others on the page. Its list is the page's, so the rest of its key is enough.
-function getTileKey(record: ListEntryRecord): string {
-  return `${record.cardId}-${record.printingId}-${record.edition}`;
 }
 
 // The title of a group: its first member's name and how many more there are, like "Dark Magician +2". No +# suffix if
@@ -216,7 +213,7 @@ function getListSelection(
   for (const item of items) {
     const selectedEntries = item.group === null ? selection.plainEntries : selection.memberEntries;
     for (const { tile } of item.tileEntries) {
-      if (selectedEntryKeys.has(getTileKey(tile.record))) {
+      if (selectedEntryKeys.has(getEntryKey(tile.record))) {
         selectedEntries.push(tile.record);
       }
     }
@@ -225,17 +222,6 @@ function getListSelection(
     }
   }
   return selection;
-}
-
-// A copy of the set with the value taken out if it was in, or put in if it wasn't.
-function toggledSet(set: ReadonlySet<string>, value: string): Set<string> {
-  const toggled = new Set(set);
-  if (toggled.has(value)) {
-    toggled.delete(value);
-  } else {
-    toggled.add(value);
-  }
-  return toggled;
 }
 
 // The entries of a list as tiles, under a filter bar, the region toggles (which show only where the list has more than
@@ -354,10 +340,10 @@ function ListContents({
     if (!selectMode) {
       return null;
     }
-    const key = getTileKey(record);
+    const key = getEntryKey(record);
     return {
       isSelected: selectedEntryKeys.has(key),
-      onToggle: () => setSelectedEntryKeys((current) => toggledSet(current, key)),
+      onToggle: () => setSelectedEntryKeys((current) => toggleInSet(current, key)),
     };
   }
 
@@ -368,13 +354,13 @@ function ListContents({
     }
     return {
       isSelected: selectedGroupIds.has(groupId),
-      onToggle: () => setSelectedGroupIds((current) => toggledSet(current, groupId)),
+      onToggle: () => setSelectedGroupIds((current) => toggleInSet(current, groupId)),
     };
   }
 
   function renderTile(tileEntry: ListTileEntry): ReactNode {
     return (
-      <li key={getTileKey(tileEntry.tile.record)}>
+      <li key={getEntryKey(tileEntry.tile.record)}>
         <ListEntryTile
           listEntry={tileEntry.tile}
           satisfaction={tileEntry.satisfaction}
@@ -393,11 +379,11 @@ function ListContents({
   }
 
   function handleToggleRegion(region: string) {
-    setDisabledRegions((current) => toggledSet(current, region));
+    setDisabledRegions((current) => toggleInSet(current, region));
   }
 
   function handleToggleGroupExpanded(groupId: string) {
-    setExpandedGroupIds((current) => toggledSet(current, groupId));
+    setExpandedGroupIds((current) => toggleInSet(current, groupId));
   }
 
   // Opens exactly the groups that collapsing rarities made or added to, and folds up every other one, so the groups that

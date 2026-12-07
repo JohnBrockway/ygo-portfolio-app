@@ -69,7 +69,7 @@ function compareKeys(a: PrintingEditionKey, b: PrintingEditionKey): number {
 }
 
 // Params are ISO strings.
-function compareReleaseDates(a: string | null, b: string | null): number {
+export function compareReleaseDates(a: string | null, b: string | null): number {
   if (a === null || b === null) {
     if (a !== null) {
       return -1;

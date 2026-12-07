@@ -2,9 +2,10 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import { PrintingTile } from "../components/tiles/PrintingTile";
-import { setNumberCollator } from "../data/util/collators";
+import { setNumberCollator, titleCollator } from "../data/util/collators";
 import {
   buildFoundPrintingsOfSetcode,
+  compareReleaseDates,
   warnSetcodeMissingCardOrSet,
 } from "../data/masterData/foundPrintings";
 import type { FoundPrinting } from "../data/masterData/foundPrintings";
@@ -12,42 +13,21 @@ import { getAvailableImages } from "../data/masterData/images";
 import type { AvailableImage } from "../data/masterData/images";
 import { indexBy } from "../data/util/groupingHelpers";
 import { loadMasterData } from "../data/masterData/masterData";
-import type { CardSet, MasterData } from "../data/definitions/types";
+import type { MasterData } from "../data/definitions/types";
 import { useLoadOnMount } from "../data/util/useLoadOnMount";
-
-function getReleaseDateIso(set: CardSet): string | null {
-  if (set.release_date === null) {
-    return null;
-  }
-  return set.release_date.iso;
-}
-
-// Sets with a missing release date sort last instead of breaking the sort.
-function compareReleaseDates(a: string | null, b: string | null): number {
-  if (a === b) {
-    return 0;
-  }
-  if (a === null) {
-    return 1;
-  }
-  if (b === null) {
-    return -1;
-  }
-  return a.localeCompare(b);
-}
 
 // By the set's release date, region and title, then the setcode's set number. Printings of one setcode compare equal,
 // so the (stable) sort keeps them in the setcode's own printing order.
 function compareFoundPrintings(a: FoundPrinting, b: FoundPrinting): number {
-  const byDate = compareReleaseDates(getReleaseDateIso(a.set), getReleaseDateIso(b.set));
+  const byDate = compareReleaseDates(a.set.release_date?.iso ?? null, b.set.release_date?.iso ?? null);
   if (byDate !== 0) {
     return byDate;
   }
-  const byRegion = a.set.region.localeCompare(b.set.region);
+  const byRegion = titleCollator.compare(a.set.region, b.set.region);
   if (byRegion !== 0) {
     return byRegion;
   }
-  const byTitle = a.set.title.localeCompare(b.set.title);
+  const byTitle = titleCollator.compare(a.set.title, b.set.title);
   if (byTitle !== 0) {
     return byTitle;
   }

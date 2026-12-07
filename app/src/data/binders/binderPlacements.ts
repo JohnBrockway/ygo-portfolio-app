@@ -1,8 +1,9 @@
 import { getPageNumber } from "./binderSpreads";
 import type { BinderCardRecord, BinderRecord, SlotPlacement } from "./bindersDb";
 import { editionLabel } from "../definitions/editions";
+import { getRecordName } from "../masterData/foundPrintings";
 import type { RecordWithFoundPrinting } from "../masterData/foundPrintings";
-import { printingName } from "../masterData/printings";
+import { printingDescription } from "../masterData/printings";
 
 // Pure helpers for the cards of a binder and where they sit. They only read; changing a card's place is binders.ts.
 
@@ -47,26 +48,19 @@ export function getPlacedCardsOnPage(placedCardsByPageId: PlacedCardsByPageId, p
   return placedCardsByPageId.get(pageId) ?? NO_PLACED_CARDS;
 }
 
-// The name of a card. A card whose printing isn't in the master data is named by its printing id.
-export function getBinderCardName(card: BinderCardWithPrinting): string {
-  const { record, found } = card;
-  return found === null ? record.printingId : found.card.title;
-}
-
 // Which printing and edition a card is, e.g. "Secret Rare · 1st Edition" (the same wording as on the tiles). A card whose
 // printing isn't in the master data only has its edition.
 export function describeBinderCardPrinting(card: BinderCardWithPrinting): string {
   const { record, found } = card;
-  const edition = editionLabel(record.edition);
   if (found === null) {
-    return edition;
+    return editionLabel(record.edition);
   }
-  return `${printingName(found.printing, found.setcode.printings)} · ${edition}`;
+  return printingDescription(found, record.edition);
 }
 
 // Names a card for people on one line (labels, tooltips), e.g. "Dark Magician · Secret Rare · 1st Edition".
 export function describeBinderCard(card: BinderCardWithPrinting): string {
-  return `${getBinderCardName(card)} · ${describeBinderCardPrinting(card)}`;
+  return `${getRecordName(card)} · ${describeBinderCardPrinting(card)}`;
 }
 
 // Where a card sits, for people, e.g. "Page 2, slot 3". Slots are numbered from 1, like on the page.

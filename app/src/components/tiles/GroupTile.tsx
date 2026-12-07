@@ -3,10 +3,9 @@ import type { DemandSatisfaction } from "../../data/lists/demandSatisfaction";
 import type { RecordWithFoundPrinting } from "../../data/masterData/foundPrintings";
 import { getPrintingImageUrls } from "../../data/masterData/images";
 import type { ListEntryRecord } from "../../data/lists/listsDb";
-import { hasUnverifiedPrinting } from "../../data/masterData/printings";
+import { hasUnverifiedPrinting, printingDescription } from "../../data/masterData/printings";
 import { tileTypeClass } from "./tileTypeClass";
 import { StackIcon } from "../common/ActionIcons";
-import { printingDescription } from "./PrintingTile";
 import { Tile } from "./Tile";
 import { TileLayout } from "./TileLayout";
 

@@ -1,5 +1,7 @@
+import { editionLabel } from "../definitions/editions";
 import type { WorkingPrinting } from "../editMode/workingPrintings";
-import type { Printing, SetCode } from "../definitions/types";
+import type { FoundPrinting } from "./foundPrintings";
+import type { Edition, Printing, SetCode } from "../definitions/types";
 
 // A label as it is shown and saved: with the spaces around it removed, or null if nothing is left.
 // Edit mode keeps labels exactly as typed (so spaces can be typed), so anything that shows or saves a label
@@ -35,6 +37,18 @@ export function printingName(
   } else {
     return `${printing.rarity} (${details.join(", ")})`;
   }
+}
+
+// What a printing is called with its edition after it, e.g. "Secret Rare · 1st Edition": the printing's name, then the
+// edition for a record that is of a specific edition (edition is not null).
+export function printingDescription(found: FoundPrinting, edition: Edition | null): string {
+  const { printing, setcode } = found;
+
+  let text = printingName(printing, setcode.printings);
+  if (edition !== null) {
+    text += ` · ${editionLabel(edition)}`;
+  }
+  return text;
 }
 
 // The artwork of the printing, or null if it has none or isn't verified: only a verified printing has a known artwork.
