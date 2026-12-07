@@ -1,4 +1,5 @@
-// Helpers for looking records up by a key: indexBy for one record per key, groupBy (with getGroup) for several.
+// Helpers for looking records up by a key: indexBy for one record per key, groupBy (with getGroup) for several. And
+// uniqueSorted, for the distinct values of a field.
 
 // Indexes records by a key so code can look a record up by id instead of searching the whole
 // list each time. If two records share a key, the later one wins.
@@ -24,6 +25,11 @@ export function groupBy<T>(records: readonly T[], getKey: (record: T) => string)
     }
   }
   return groups;
+}
+
+// The distinct values, sorted as text: a stable order for the buttons that filter by them.
+export function uniqueSorted<T extends string>(values: Iterable<T>): T[] {
+  return Array.from(new Set(values)).sort();
 }
 
 // One shared empty array, so callers can use the result of getGroup as a dependency of useMemo without

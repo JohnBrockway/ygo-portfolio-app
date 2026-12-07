@@ -1,7 +1,7 @@
 import { DEFAULT_CONDITION } from "../../data/definitions/conditions";
 import { getEntryQuantity, useLiveLists } from "../../data/lists/lists";
 import { OWNED_LIST_ID } from "../../data/lists/listsDb";
-import type { Edition } from "../../data/definitions/types";
+import type { EditionControlProps } from "./EditionControlProps";
 import { ConditionStepper } from "./ConditionStepper";
 import { useOwnedCopiesDialog } from "./useOwnedCopiesDialog";
 
@@ -13,12 +13,7 @@ export function OwnedStepper({
   printingId,
   edition,
   label,
-}: {
-  cardId: string;
-  printingId: string;
-  edition: Edition;
-  label: string;
-}) {
+}: EditionControlProps) {
   const lists = useLiveLists();
   const owned = getEntryQuantity(lists, OWNED_LIST_ID, printingId, edition);
   const { openCopiesDialog, copiesDialog } = useOwnedCopiesDialog({ cardId, printingId, edition, label });

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import type { Edition } from "../../data/definitions/types";
+import type { EditionControlProps } from "./EditionControlProps";
 import { OwnedCopiesDialog } from "./OwnedCopiesDialog";
 
 // What a button needs to open the owned copies dialog (OwnedCopiesDialog) of this printing's edition: call
@@ -12,12 +12,7 @@ export function useOwnedCopiesDialog({
   printingId,
   edition,
   label,
-}: {
-  cardId: string;
-  printingId: string;
-  edition: Edition;
-  label: string;
-}): { openCopiesDialog: () => void; copiesDialog: ReactNode } {
+}: EditionControlProps): { openCopiesDialog: () => void; copiesDialog: ReactNode } {
   const [isOpen, setIsOpen] = useState(false);
 
   let copiesDialog: ReactNode = null;

@@ -1,6 +1,6 @@
 import { CONDITION_LABELS, CONDITIONS } from "../../data/definitions/conditions";
 import { getEntryCopies, useLiveLists } from "../../data/lists/lists";
-import type { Edition } from "../../data/definitions/types";
+import type { EditionControlProps } from "./EditionControlProps";
 import { ConditionStepper } from "./ConditionStepper";
 import { useModalDialog } from "../common/useModalDialog";
 
@@ -12,13 +12,7 @@ export function OwnedCopiesDialog({
   edition,
   label,
   onClosed,
-}: {
-  cardId: string;
-  printingId: string;
-  edition: Edition;
-  label: string;
-  onClosed: () => void;
-}) {
+}: EditionControlProps & { onClosed: () => void }) {
   const lists = useLiveLists();
   const copies = getEntryCopies(lists, printingId, edition);
   const { dialogProps, titleId, closeDialog } = useModalDialog(onClosed);

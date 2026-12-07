@@ -48,6 +48,14 @@ export function HeartIcon({ filled }: { filled: boolean }) {
   );
 }
 
+export function ListPlusIcon() {
+  return (
+    <Icon>
+      <path d="M4 6h12M4 12h8M4 18h8M18 13v6M15 16h6" />
+    </Icon>
+  );
+}
+
 export function PencilIcon() {
   return (
     <Icon>

@@ -4,7 +4,7 @@ import type { ListsState } from "../../data/lists/lists";
 import { OWNED_LIST_ID } from "../../data/lists/listsDb";
 import type { ListRecord } from "../../data/lists/listsDb";
 import { setOneClickListId, useLiveOneClickList } from "../../data/lists/oneClickList";
-import type { Edition } from "../../data/definitions/types";
+import type { EditionControlProps } from "./EditionControlProps";
 import { OneClickListIcon } from "./OneClickListIcon";
 import { useModalDialog } from "../common/useModalDialog";
 
@@ -23,13 +23,7 @@ export function AddToListDialog({
   edition,
   label,
   onClosed,
-}: {
-  cardId: string;
-  printingId: string;
-  edition: Edition;
-  label: string;
-  onClosed: () => void;
-}) {
+}: EditionControlProps & { onClosed: () => void }) {
   const lists = useLiveLists();
   const oneClickList = useLiveOneClickList();
   const canChange = canChangeLists(lists);

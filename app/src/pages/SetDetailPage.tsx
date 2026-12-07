@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useParams } from "react-router-dom";
-import { PrintingTile } from "../components/tiles/PrintingTile";
+import { PrintingTileGrid } from "../components/tiles/PrintingTileGrid";
 import { SetMeta } from "../components/sets/SetMeta";
 import { setNumberCollator } from "../data/util/collators";
 import { indexBy } from "../data/util/groupingHelpers";
@@ -44,15 +44,7 @@ function SetPrintings({ data, setId }: { data: MasterData; setId: string | undef
   if (foundPrintings.length === 0) {
     list = <p className="muted">No printings in this set.</p>;
   } else {
-    list = (
-      <ul className="tile-grid tile-grid-cards">
-        {foundPrintings.map((found) => (
-          <li key={found.printing.printing_id}>
-            <PrintingTile found={found} />
-          </li>
-        ))}
-      </ul>
-    );
+    list = <PrintingTileGrid foundPrintings={foundPrintings} />;
   }
 
   return (

@@ -3,17 +3,9 @@ import type { ReactNode } from "react";
 import { canChangeLists, getEntryQuantity, useLiveLists } from "../../data/lists/lists";
 import { OWNED_LIST_ID } from "../../data/lists/listsDb";
 import { useLiveOneClickList } from "../../data/lists/oneClickList";
-import type { Edition } from "../../data/definitions/types";
+import type { EditionControlProps } from "./EditionControlProps";
 import { AddToListDialog } from "./AddToListDialog";
-import { Icon } from "../common/Icon";
-
-function ListPlusIcon() {
-  return (
-    <Icon filled={false}>
-      <path d="M4 6h12M4 12h8M4 18h8M18 13v6M15 16h6" />
-    </Icon>
-  );
-}
+import { ListPlusIcon } from "../common/ActionIcons";
 
 // Button next to the one-click button (OneClickListButton) that opens the list picker (AddToListDialog) for this
 // printing's edition. It is tinted when the edition is on a list that nothing else on the cell shows: any list except
@@ -24,12 +16,7 @@ export function AddToListButton({
   printingId,
   edition,
   label,
-}: {
-  cardId: string;
-  printingId: string;
-  edition: Edition;
-  label: string;
-}) {
+}: EditionControlProps) {
   const lists = useLiveLists();
   const oneClickList = useLiveOneClickList();
   const [dialogOpen, setDialogOpen] = useState(false);

@@ -6,7 +6,7 @@ import {
   hasCopiesBesidesDefaultCondition,
 } from "../../data/definitions/conditions";
 import { getEntryCopies, useLiveLists } from "../../data/lists/lists";
-import type { Edition } from "../../data/definitions/types";
+import type { EditionControlProps } from "./EditionControlProps";
 import { useOwnedCopiesDialog } from "./useOwnedCopiesDialog";
 
 // What the chip says when no copy is in a condition other than NM: "Add LP/HP", from the conditions that copies are not
@@ -23,12 +23,7 @@ export function CopiesChip({
   printingId,
   edition,
   label,
-}: {
-  cardId: string;
-  printingId: string;
-  edition: Edition;
-  label: string;
-}) {
+}: EditionControlProps) {
   const lists = useLiveLists();
   const copies = getEntryCopies(lists, printingId, edition);
   const { openCopiesDialog, copiesDialog } = useOwnedCopiesDialog({ cardId, printingId, edition, label });

@@ -1,3 +1,4 @@
+import { uniqueSorted } from "../util/groupingHelpers";
 import type { Card, CardSet, Game } from "./types";
 
 // The name shown for each game.
@@ -8,22 +9,12 @@ export const GAME_LABELS: Record<Game, string> = {
 
 // Every game that appears in the list, in a stable order.
 export function getGames(cards: Card[]): Game[] {
-  const games = new Set<Game>();
-  for (const card of cards) {
-    games.add(card.game);
-  }
-  return Array.from(games).sort();
+  return uniqueSorted(cards.map((card) => card.game));
 }
 
 // Same, for sets. A set can span several games.
 export function getSetGames(sets: CardSet[]): Game[] {
-  const games = new Set<Game>();
-  for (const set of sets) {
-    for (const game of set.games) {
-      games.add(game);
-    }
-  }
-  return Array.from(games).sort();
+  return uniqueSorted(sets.flatMap((set) => set.games));
 }
 
 // True if a string from outside the app (e.g. the address bar) names a known game.

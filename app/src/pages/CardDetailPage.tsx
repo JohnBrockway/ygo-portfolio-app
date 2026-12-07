@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useParams } from "react-router-dom";
-import { PrintingTile } from "../components/tiles/PrintingTile";
+import { PrintingTileGrid } from "../components/tiles/PrintingTileGrid";
 import { setNumberCollator, titleCollator } from "../data/util/collators";
 import {
   buildFoundPrintingsOfSetcode,
@@ -102,15 +102,7 @@ function CardPrintings({ data, cardId }: { data: MasterData; cardId: string | un
   if (foundPrintings.length === 0) {
     list = <p className="muted">No printings for this card.</p>;
   } else {
-    list = (
-      <ul className="tile-grid tile-grid-cards">
-        {foundPrintings.map((found) => (
-          <li key={found.printing.printing_id}>
-            <PrintingTile found={found} />
-          </li>
-        ))}
-      </ul>
-    );
+    list = <PrintingTileGrid foundPrintings={foundPrintings} />;
   }
 
   return (

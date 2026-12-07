@@ -1,7 +1,7 @@
 import { canChangeLists, changeEntryQuantity, getEntryQuantity, useLiveLists } from "../../data/lists/lists";
 import { WISHLIST_LIST_ID } from "../../data/lists/listsDb";
 import { useLiveOneClickList } from "../../data/lists/oneClickList";
-import type { Edition } from "../../data/definitions/types";
+import type { EditionControlProps } from "./EditionControlProps";
 import { OneClickListIcon } from "./OneClickListIcon";
 
 // One-click toggle for this printing's edition on the one-click list: Wishlist unless the user picked another list in
@@ -12,12 +12,7 @@ export function OneClickListButton({
   printingId,
   edition,
   label,
-}: {
-  cardId: string;
-  printingId: string;
-  edition: Edition;
-  label: string;
-}) {
+}: EditionControlProps) {
   const lists = useLiveLists();
   const oneClickList = useLiveOneClickList();
 
